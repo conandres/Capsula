@@ -144,7 +144,7 @@ function start() {
 
   function subscribe(fid) {
     teardown();
-    const warn = e => console.warn('Escucha de datos', e);
+    const warn = e => { console.warn('Escucha de datos', e); try { A.listenErr && A.listenErr(e && e.code); } catch (_) {} };
     if (fid) {
       subs.push(onSnapshot(collection(db, 'families', fid, 'members'), s => {
         const m = {};
@@ -427,7 +427,7 @@ function start() {
       if (frU) frU(); if (!me) return;
       frU = onSnapshot(query(collection(db, 'friends'), where('u', 'array-contains', me.uid)), snap => {
         cb(snap.docs.map(d => { const x = d.data(); return { id: d.id, o: (x.u || []).find(u => u !== me.uid) || '', st: x.st, from: x.from, by: x.by || '', lm: x.lm || '', lb: x.lb || '', la: x.la && x.la.toMillis ? x.la.toMillis() : 0, ts: x.ts && x.ts.toMillis ? x.ts.toMillis() : Date.now() }; }));
-      }, () => {});
+      }, e => { console.warn('Amigos', e); try { A.listenErr && A.listenErr(e && e.code); } catch (_) {} });
     },
     open: (id, cb) => {
       if (chU) chU();
