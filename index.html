@@ -2410,7 +2410,7 @@ function backTop(){
  return false}
 try{history.replaceState({c:0},'');history.pushState({c:1},'');
  window.addEventListener('popstate',()=>{if(backTop())history.pushState({c:1},'');else if(history.state&&history.state.c===0){/* sale de la app */history.back()}})}catch(e){}
-const BUILD=160;
+const BUILD=161;
 async function updChk(){if(!NATIVE)return;try{if(sessionStorage.getItem('capsula_updx'))return}catch(e){}
  try{const r=await fetch((CFG().webUrl||'https://conandres.github.io/Capsula/')+'latest.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j&&+j.build>BUILD){S.upd=+j.build;soft()}}catch(e){}}
 const updCard=()=>S.upd?`<section class="card upd"><div class="row sp"><span class="tx"><b>Hay una versión nueva de Cápsula</b><span class="mu">Actualízala desde la tienda para tener las últimas mejoras.</span></span><button class="btn s" onclick="updX()">Entendido</button></div></section>`:'';
@@ -2583,10 +2583,14 @@ function chk(){const g=$('#go');if(!g)return;const v=id=>{const e=$('#'+id);retu
 function pick(i,t){const f=i.files&&i.files[0];if(!f)return;C.url=URL.createObjectURL(f);LIVE.add(C.url);const e=$('#pv');e.hidden=false;e.src=C.url;
  if(t==='vid'){C.ok=false;$('#err').textContent='';e.onloadedmetadata=()=>{C.ok=e.duration<=61;$('#err').textContent=C.ok?'':'El video dura más de 60 segundos. Elige uno más corto.';chk()};e.onerror=()=>{C.ok=false;$('#err').textContent='No se pudo abrir ese video. Prueba con otro archivo.';chk()}}
  else{C.ok=true;shrink(f)}chk()}
-function shrink(f){shrinkU(URL.createObjectURL(f),1)}
-function shrinkU(src,rv){const im=new Image();im.onload=()=>{/* Calidad alta: empieza grande y solo baja lo necesario para caber en el límite de la historia (880.000 caracteres). */
- let u='';const W=Math.max(im.width,im.height);for(const [m,q] of [[2000,.9],[1800,.86],[1600,.82],[1400,.78],[1200,.74],[1000,.7],[800,.66],[640,.6]]){const k=Math.min(1,m/W),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(im,0,0,c.width,c.height);u=c.toDataURL('image/jpeg',q);if(u.length<=880000)break}
- C.url=u;const e=$('#pv');if(e)e.src=C.url;if(rv)URL.revokeObjectURL(src)};im.src=src}
+function shrink(f){C.pend=1;shrinkU(URL.createObjectURL(f),1,f)}
+function photoFail(){C.pend=0;C.url='';const e=$('#pv');if(e){e.removeAttribute('src');e.hidden=true}chk();toast('No se pudo abrir esa foto. Prueba con otra o usa «Tomar foto ahora».')}
+function shrinkDraw(im,w,h){let u='';const W=Math.max(w,h);for(const [m,q] of [[2000,.9],[1800,.86],[1600,.82],[1400,.78],[1200,.74],[1000,.7],[800,.66],[640,.6]]){const k=Math.min(1,m/W),c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(im,0,0,c.width,c.height);u=c.toDataURL('image/jpeg',q);if(u.length<=880000)break}return u}
+function shrinkDone(u){if(!u||u.length<30){photoFail();return}C.url=u;C.pend=0;const e=$('#pv');if(e){e.hidden=false;e.src=u}chk()}
+function shrinkU(src,rv,file){const rel=()=>{if(rv)try{URL.revokeObjectURL(src)}catch(e){}};
+ const viaReader=()=>{if(!file){rel();if(rv)photoFail();return}const r=new FileReader();r.onload=()=>{const im2=new Image();im2.onload=()=>{try{shrinkDone(shrinkDraw(im2,im2.width,im2.height))}catch(e){photoFail()}rel()};im2.onerror=()=>{rel();photoFail()};im2.src=r.result};r.onerror=()=>{rel();photoFail()};r.readAsDataURL(file)};
+ const viaBitmap=()=>{if(!file||!window.createImageBitmap){viaReader();return}createImageBitmap(file).then(bm=>{try{shrinkDone(shrinkDraw(bm,bm.width,bm.height))}catch(e){viaReader();return}rel()}).catch(viaReader)};
+ const im=new Image();im.onload=()=>{try{const u=shrinkDraw(im,im.width,im.height);rel();shrinkDone(u)}catch(e){viaBitmap()}};im.onerror=viaBitmap;im.src=src}
 async function camShot(){const P=NP('Camera');if(!P)return;try{const r=await P.getPhoto({quality:90,source:'CAMERA',resultType:'dataUrl',correctOrientation:true,width:2000,saveToGallery:false});if(!r||!r.dataUrl)return;C.ok=true;C.url=r.dataUrl;const e=$('#pv');if(e){e.hidden=false;e.src=r.dataUrl}shrinkU(r.dataUrl,0);chk();buzz('tap')}catch(e){}}
 
 /* voz real: MediaRecorder comprimido (24 kbps), se guarda dentro de la nota */
@@ -2634,7 +2638,7 @@ function doPub(k,ok){
  const g=id=>{const e=$('#'+id);return e?e.value.trim():''};
  const p={k,t:'',x:{}};
  if(k==='voz'){if(!C.audio){toast('Primero graba tu nota de voz.');return}p.t=g('ttl')||S.prompt||'Nota de voz';p.x={d:fmt(C.sec),src:C.audio,mime:C.mime}}
- if(k==='foto'){if(!C.url||C.url.startsWith('blob:')){toast('Un momento, preparando la foto…');return}p.t=g('ttl')||S.prompt||'Foto sin título';p.x={src:C.url,cap:g('cap')}}
+ if(k==='foto'){if(!C.url||C.url.startsWith('blob:')){if(C.pend){toast('Un momento, preparando la foto…');setTimeout(()=>{if(C.k==='foto'&&$('#go'))doPub(k,ok)},1500)}else toast('La foto no está lista. Elígela de nuevo.');return}p.t=g('ttl')||S.prompt||'Foto sin título';p.x={src:C.url,cap:g('cap')}}
  if(k==='dibujo'){p.t=g('ttl')||S.prompt||'Mi dibujo';p.x={src:$('#cv').toDataURL('image/png')}}
  if(k==='carta'){const to=g('to')||toDef();p.t='Carta para '+to;p.x={to,tx:g('tx')}}
  if(k==='receta'){p.t=g('ttl');p.x={by:g('by'),ing:g('ing').split('\n').map(s=>s.trim()).filter(Boolean).slice(0,60),stp:g('stp')}}
