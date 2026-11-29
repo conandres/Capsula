@@ -2327,8 +2327,9 @@ function personas(){
  ${helpCard()}
  <button class="btn s w" onclick="S.scr='group';S.gstep='pick';render()">Crear o unirme a otra cápsula</button>
  ${S.group.ownerUid!==me||Object.keys(S.members).length===1?`<button class="btn s w" onclick="leave()">${Object.keys(S.members).length===1?'Eliminar esta cápsula':'Salir de esta cápsula'}</button>`:'<p class="mu">Eres la persona dueña. Para salir, toca el nombre de alguien y pásale la cápsula.</p>'}`}
-function coverPick(){const old=$('#cvin');if(old)old.remove();const i=document.createElement('input');i.id='cvin';i.type='file';i.accept='image/*';i.style.cssText='position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0';document.body.appendChild(i);i.onchange=()=>{const f=i.files&&i.files[0];if(!f)return;toast('Preparando foto…');const im=new Image();im.onload=()=>{let m=720,q=.62,u='';for(let n=0;n<5;n++){const k=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));c.getContext('2d').drawImage(im,0,0,c.width,c.height);u=c.toDataURL('image/jpeg',q);if(u.length<=90000)break;m=Math.round(m*.8);q=Math.max(.4,q-.06)}
- if(u.length>95000){toast('La foto es muy pesada. Elige una más pequeña o recórtala.');return}coverSet(u)};im.onerror=()=>toast('Esa foto no se pudo abrir. Prueba con otra imagen.');im.src=URL.createObjectURL(f)};i.click()}
+function coverPick(){const old=$('#cvin');if(old)old.remove();const i=document.createElement('input');i.id='cvin';i.type='file';i.accept='image/*';i.style.cssText='position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0';document.body.appendChild(i);
+ i.onchange=()=>{const f=i.files&&i.files[0];if(!f)return;toast('Preparando foto…');
+  imgShrink(f,[[720,.62],[580,.56],[460,.5],[370,.44],[300,.4]],90000).then(u=>{if(!u||u.length>95000){toast('La foto es muy pesada. Prueba con otra.');return}coverSet(u)}).catch(()=>toast('Esa foto no se pudo abrir. Prueba con otra imagen.'));i.remove()};i.click()}
 async function coverSet(u){const g=S.group;if(!g||g.ownerUid!==S.user.uid)return;toast(u?'Guardando portada…':'Quitando portada…');
  try{await CLOUD.setCover(g.id,u);g.cover=u;const f=S.families.find(x=>x.id===g.id);if(f)f.cover=u;toast(u?'Portada guardada':'Portada quitada');render()}
  catch(e){console.warn('Portada',e);toast(/permission|insufficient/i.test(String(e&&(e.code||e.message)))?'Firebase rechazó la portada: copia y publica las reglas nuevas del repositorio':'No se pudo guardar la portada. Revisa tu conexión')}}
@@ -2410,7 +2411,7 @@ function backTop(){
  return false}
 try{history.replaceState({c:0},'');history.pushState({c:1},'');
  window.addEventListener('popstate',()=>{if(backTop())history.pushState({c:1},'');else if(history.state&&history.state.c===0){/* sale de la app */history.back()}})}catch(e){}
-const BUILD=162;
+const BUILD=163;
 async function updChk(){if(!NATIVE)return;try{if(sessionStorage.getItem('capsula_updx'))return}catch(e){}
  try{const r=await fetch((CFG().webUrl||'https://conandres.github.io/Capsula/')+'latest.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j&&+j.build>BUILD){S.upd=+j.build;soft()}}catch(e){}}
 const updCard=()=>S.upd?`<section class="card upd"><div class="row sp"><span class="tx"><b>Hay una versión nueva de Cápsula</b><span class="mu">Actualízala desde la tienda para tener las últimas mejoras.</span></span><button class="btn s" onclick="updX()">Entendido</button></div></section>`:'';
@@ -2580,13 +2581,24 @@ function compose(k){
 function chk(){const g=$('#go');if(!g)return;const v=id=>{const e=$('#'+id);return e?e.value.trim():''};let ok=false;
  switch(C.k){case 'foto':ok=!!C.url;break;case 'video':ok=!!C.url&&C.ok;break;case 'dibujo':ok=C.drawn;break;case 'carta':ok=v('tx').length>=10;{const h=$('#cth');if(h)h.style.display=ok||!v('tx')?'none':'block'}break;case 'receta':ok=!!(v('ttl')&&v('ing')&&v('stp'));break}
  g.disabled=!ok}
-function pick(i,t){const f=i.files&&i.files[0];if(!f)return;C.url=URL.createObjectURL(f);LIVE.add(C.url);const e=$('#pv');e.hidden=false;e.src=C.url;
- if(t==='vid'){C.ok=false;$('#err').textContent='';e.onloadedmetadata=()=>{C.ok=e.duration<=61;$('#err').textContent=C.ok?'':'El video dura más de 60 segundos. Elige uno más corto.';chk()};e.onerror=()=>{C.ok=false;$('#err').textContent='No se pudo abrir ese video. Prueba con otro archivo.';chk()}}
- else{C.ok=true;shrink(f)}chk()}
+function pick(i,t){const f=i.files&&i.files[0];if(!f)return;
+ if(t==='vid'){C.url=URL.createObjectURL(f);LIVE.add(C.url);const e=$('#pv');e.hidden=false;e.src=C.url;C.ok=false;$('#err').textContent='';e.onloadedmetadata=()=>{C.ok=e.duration<=61;$('#err').textContent=C.ok?'':'El video dura más de 60 segundos. Elige uno más corto.';chk()};e.onerror=()=>{C.ok=false;$('#err').textContent='No se pudo abrir ese video. Prueba con otro archivo.';chk()};chk();return}
+ C.ok=true;C.url='';C.pend=1;const tok=C.pt=Date.now();pvStatus('Preparando tu foto…');const e=$('#pv');if(e){e.hidden=true;e.removeAttribute('src')}chk();
+ const to=setTimeout(()=>{if(C.pt===tok&&C.pend)pvStatus('Está tardando más de lo normal…')},6000);
+ imgShrink(f,PH_STEPS,880000).then(u=>{clearTimeout(to);if(C.pt!==tok)return;shrinkDone(u)}).catch(()=>{clearTimeout(to);if(C.pt!==tok)return;photoFail()})}
+const PH_STEPS=[[2000,.9],[1800,.86],[1600,.82],[1400,.78],[1200,.74],[1000,.7],[800,.66],[640,.6]];
+function pvStatus(m){let s=$('#pvs');const e=$('#pv');if(!s&&e){s=document.createElement('div');s.id='pvs';s.className='mu c';s.style.cssText='padding:10px 0;font-weight:600';e.parentNode.insertBefore(s,e)}if(s){s.textContent=m;s.hidden=!m}}
+function imgLoad(file){return new Promise((res,rej)=>{const tries=[
+ ()=>window.createImageBitmap?createImageBitmap(file,{imageOrientation:'from-image'}).then(b=>({s:b,w:b.width,h:b.height})):Promise.reject(),
+ ()=>new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>ok({s:im,w:im.naturalWidth||im.width,h:im.naturalHeight||im.height,u});im.onerror=()=>{URL.revokeObjectURL(u);no()};im.src=u}),
+ ()=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>ok({s:im,w:im.width,h:im.height});im.onerror=no;im.src=r.result};r.onerror=no;r.readAsDataURL(file)})];
+ let n=0;const next=()=>{if(n>=tries.length){rej(new Error('decode'));return}let p;try{p=tries[n++]()}catch(e){p=Promise.reject(e)}p.then(res).catch(next)};next()})}
+function imgShrink(file,steps,max){const job=imgLoad(file).then(o=>{let u='';const W=Math.max(o.w,o.h);for(const [m,q] of steps){const k=Math.min(1,m/W),c=document.createElement('canvas');c.width=Math.max(1,Math.round(o.w*k));c.height=Math.max(1,Math.round(o.h*k));const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.imageSmoothingQuality='high';x.drawImage(o.s,0,0,c.width,c.height);u=c.toDataURL('image/jpeg',q);if(u.length<=max)break}if(o.u)try{URL.revokeObjectURL(o.u)}catch(e){}if(o.s.close)try{o.s.close()}catch(e){}return u});
+ return Promise.race([job,new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),40000))])}
 function shrink(f){C.pend=1;shrinkU(URL.createObjectURL(f),1,f)}
-function photoFail(){C.pend=0;C.url='';const e=$('#pv');if(e){e.removeAttribute('src');e.hidden=true}chk();toast('No se pudo abrir esa foto. Prueba con otra o usa «Tomar foto ahora».')}
+function photoFail(){C.pend=0;C.url='';pvStatus('');const e=$('#pv');if(e){e.removeAttribute('src');e.hidden=true}chk();toast('No se pudo abrir esa foto. Prueba con otra o usa «Tomar foto ahora».')}
 function shrinkDraw(im,w,h){let u='';const W=Math.max(w,h);for(const [m,q] of [[2000,.9],[1800,.86],[1600,.82],[1400,.78],[1200,.74],[1000,.7],[800,.66],[640,.6]]){const k=Math.min(1,m/W),c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(im,0,0,c.width,c.height);u=c.toDataURL('image/jpeg',q);if(u.length<=880000)break}return u}
-function shrinkDone(u){if(!u||u.length<30){photoFail();return}C.url=u;C.pend=0;const e=$('#pv');if(e){e.hidden=false;e.src=u}chk()}
+function shrinkDone(u){if(!u||u.length<30){photoFail();return}C.url=u;C.pend=0;pvStatus('');const e=$('#pv');if(e){e.hidden=false;e.src=u}chk()}
 function shrinkU(src,rv,file){const rel=()=>{if(rv)try{URL.revokeObjectURL(src)}catch(e){}};
  const viaReader=()=>{if(!file){rel();if(rv)photoFail();return}const r=new FileReader();r.onload=()=>{const im2=new Image();im2.onload=()=>{try{shrinkDone(shrinkDraw(im2,im2.width,im2.height))}catch(e){photoFail()}rel()};im2.onerror=()=>{rel();photoFail()};im2.src=r.result};r.onerror=()=>{rel();photoFail()};r.readAsDataURL(file)};
  const viaBitmap=()=>{if(!file||!window.createImageBitmap){viaReader();return}createImageBitmap(file).then(bm=>{try{shrinkDone(shrinkDraw(bm,bm.width,bm.height))}catch(e){viaReader();return}rel()}).catch(viaReader)};
