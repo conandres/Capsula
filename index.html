@@ -1667,12 +1667,12 @@ function say(pool){const L=S.pt.said||(S.pt.said=[]);let c=pool.filter(x=>!L.inc
 const tod=()=>{const h=new Date().getHours();return h<6?'noche':h<12?'mañana':h<19?'tarde':'noche'};
 function greet(away){if(asleep())return{t:'Zzz… (tócame para despertarme)',o:null,q:null};const n=S.me.name,t0=tod(),p=S.pt;
  const P={mañana:['Buenos días, '+n+'','¡Arriba, '+n+'! Hoy huele a historia nueva','Buen día, '+n+' ¿desayunaste?'],tarde:['Buenas tardes, '+n+'','¡Hola, '+n+'! Te estaba esperando','¿Qué tal va tu tarde, '+n+'?'],noche:['Buenas noches, '+n+'','Qué bueno verte antes de dormir, '+n,'La noche es perfecta para recordar']}[t0];
- let t=say(P);if(!S.posted&&S.streak>1&&!p.streakMsg)t+=' Tu racha de '+S.streak+' días te espera.';if(away>6)t='¡Te extrañé! Pasaron '+Math.floor(away)+' horas. '+t;
+ let t=say(P);if(!S.posted&&S.streak>1&&!p.streakMsg)t+=(/[.!?¿\p{Extended_Pictographic}]$/u.test(t)?' ':'. ')+'Tu racha de '+S.streak+' días te espera.';if(away>6)t='¡Te extrañé! Pasaron '+Math.floor(away)+' horas. '+t;
  const nd=p.food<30?'Tengo hambre':p.clean<30?'Necesito un baño':p.fun<30?'¿Jugamos un rato?':'';if(nd)t+=(/[.!?¿\p{Extended_Pictographic}]$/u.test(t)?' ':'. ')+nd;return{t,o:null,q:null}}
 const bubHTML=()=>exAway()?`<div class="bub">${Date.now()>=S.pt.ex.end?'¡Volví! Mira mi postal':'Estoy de aventura, ¡vuelvo pronto!'}</div>`:`<div class="bub">${esc(S.bub.t)}</div>`;
 const qrHTML=()=>exAway()?'':`${S.bub.o?`<div class="qr">${S.bub.o.map((o,i)=>`<button onclick="reply(${i})">${esc(o[0])}</button>`).join('')}</div>`:''}`;
-const statsHTML=()=>{const p=S.pt,st=(n,v,c)=>`<div class="st"><span>${n}</span><div class="bar sm ${c?'low':''}"><i style="width:${Math.round(v)}%"></i></div></div>`;
- return `<div class="stw2">${st('Ánimo',p.love,p.love<30)}${st('Panza',p.food,p.food<30)}${st('Limpieza',p.clean,p.clean<30)}${st('Diversión',p.fun,p.fun<30)}${st('Energía',p.en,p.en<25)}${st('Nivel',S.xp%100)}</div>`};
+const statsHTML=()=>{const p=S.pt,st=(n,v,c,col)=>`<div class="st"><span>${n}</span><div class="bar sm ${c?'low':''}"><i style="width:${Math.round(v)}%${col&&!c?';background:'+col:''}"></i></div></div>`;
+ return `<div class="stw2">${st('Ánimo',p.love,p.love<30,'linear-gradient(90deg,#F2709C,#F0458A)')}${st('Panza',p.food,p.food<30,'linear-gradient(90deg,#F9B04A,#F58A2E)')}${st('Limpieza',p.clean,p.clean<30,'linear-gradient(90deg,#5CC8F5,#2FA3E8)')}${st('Diversión',p.fun,p.fun<30,'linear-gradient(90deg,#F6D14A,#EFB91F)')}${st('Energía',p.en,p.en<25,'linear-gradient(90deg,#9A82F0,#6F52E0)')}${st('Nivel',S.xp%100)}</div>`};
 let CTK=0;
 function cloudTrack(){const r=$('#room'),c=r&&r.querySelector('.cloud'),fl=r&&r.querySelector('.fl');if(!c||!fl){CTK=0;return}
  const R=r.getBoundingClientRect(),F=fl.getBoundingClientRect();
@@ -2100,7 +2100,7 @@ const lockCard=()=>!NATIVE||!NP('NativeBiometric')?'':`<div class="card"><h3 cla
 document.addEventListener('visibilitychange',()=>{if(document.hidden){hideAt=Date.now();return}if(hideAt&&Date.now()-hideAt>30000&&lockOn()){dUn=false;if(S.scr==='main'&&S.tab==='arc'&&!S.group)render()}});
 function arcList(kind){
  const all=S.posts.filter(p=>TY[p.k]&&!isBlk(p.a)),L=kind==='fav'?all.filter(p=>isFav(p.id)):kind?all.filter(p=>p.k===kind):all;
- if(!all.length)return `<div class="card c">${S.group?ic('book',48):pet3('pet3dx',150)}<h3>Aún no hay historias</h3><p class="mu">${S.group?'Cuenta la primera y quedará aquí para todos.':'Cuenta la primera y '+esc(S.pet.name)+' te lo agradecerá.'}</p><button class="btn" onclick="chooser()">Contar la primera</button></div>`;
+ if(!all.length)return `<div class="card c">${S.group?pi('libro',84):pet3('pet3dx',150)}<h3>Aún no hay historias</h3><p class="mu">${S.group?'Cuenta la primera y quedará aquí para todos.':'Cuenta la primera y '+esc(S.pet.name)+' te lo agradecerá.'}</p><button class="btn" onclick="chooser()">Contar la primera</button></div>`;
  if(!L.length)return `<div class="card c"><p class="mu">${kind==='fav'?'Aún no tienes favoritas. Toca ☆ en una historia para guardarla aquí.':'Aún no hay '+(TY[kind]||{l:'historias'}).l.toLowerCase()+' aquí.'}</p>${kind==='carta'?'<button class="btn" onclick="compose(\'carta\')">Escribir una carta</button>':''}</div>`;
  return L.map(p=>`<article class="card"><div class="row">${pAv(p.a,40)}<div class="tx"><b>${esc(who(p.a,p))}</b><span class="mu">${rel(p.ts)}${p.by?' · contada por '+esc(p.by):''}${p.pw?' · ⏳ por subir':''}</span></div><span class="tag">${ic(TY[p.k].i,14)}${TY[p.k].l}</span><button class="fv${isFav(p.id)?' on':''}" aria-pressed="${isFav(p.id)}" aria-label="${isFav(p.id)?'Quitar de favoritas':'Marcar como favorita'}" onclick="favSet('${p.id}')">${isFav(p.id)?'★':'☆'}</button></div>
   <h3>${esc(p.t)}</h3>${postBody(p)}
@@ -2411,7 +2411,7 @@ function backTop(){
  return false}
 try{history.replaceState({c:0},'');history.pushState({c:1},'');
  window.addEventListener('popstate',()=>{if(backTop())history.pushState({c:1},'');else if(history.state&&history.state.c===0){/* sale de la app */history.back()}})}catch(e){}
-const BUILD=163;
+const BUILD=165;
 async function updChk(){if(!NATIVE)return;try{if(sessionStorage.getItem('capsula_updx'))return}catch(e){}
  try{const r=await fetch((CFG().webUrl||'https://conandres.github.io/Capsula/')+'latest.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j&&+j.build>BUILD){S.upd=+j.build;soft()}}catch(e){}}
 const updCard=()=>S.upd?`<section class="card upd"><div class="row sp"><span class="tx"><b>Hay una versión nueva de Cápsula</b><span class="mu">Actualízala desde la tienda para tener las últimas mejoras.</span></span><button class="btn s" onclick="updX()">Entendido</button></div></section>`:'';
