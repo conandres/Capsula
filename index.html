@@ -1078,7 +1078,7 @@ const pet3=(id,w,cls)=>`<span id="${id}" class="p3 ${cls||''}${P3.st==='fail'||P
 function p3fb(){document.querySelectorAll('.p3').forEach(e=>e.classList.add('fb'))}
 function p3off(){P3.st='fail';document.querySelectorAll('.p3').forEach(e=>{e.classList.remove('on');e.classList.add('fb')});const f=$('.hero .fl');if(f)f.classList.remove('d3');try{P3.v&&P3.v.destroy()}catch(e){}P3.v=null}
 function p3sync(){const v=P3.v;if(!v)return;try{const k=P3K[S.pet.kind];if(k&&v.current!==k)v.setPet(k);v.setAccessories(S.wear.filter(x=>typeof x==='string'&&ownedId(x)));if(v.setStage)v.setStage(stg());v.setExpression(p3expr())}catch(e){p3off()}}
-function p3play(a){if(P3.st==='ok'&&P3.v&&$('.p3'))try{P3.v.play(a)}catch(e){}}
+function p3play(a){if(typeof P3SFX!=='undefined'&&P3SFX[a])sfx(P3SFX[a]);if(P3.st==='ok'&&P3.v&&$('.p3'))try{P3.v.play(a)}catch(e){}}
 function p3mount(){const ph=$('#pet3dx')||$('#pet3d')||$('#pet3dh');if(!ph||P3.st==='fail')return;
  if(P3.st==='ok'){if(P3.host.parentNode!==ph)ph.appendChild(P3.host);ph.classList.add('on');const f=$('.hero .fl');if(f)f.classList.add('d3');p3sync();
   const n=Date.now();if(n-P3.t>20000)setTimeout(()=>p3play('hello'),400);P3.t=n;return}
@@ -1099,7 +1099,7 @@ function p3show(){document.querySelectorAll('#pet3dz').forEach(e=>e.id='pet3dx')
 function levelUp(l){sfx('level');p3play('levelup');setTimeout(()=>{burst(44,['✦','●','✧','◆','🎉'])},250);buzz('big');setTimeout(()=>buzz('ok'),380);p3hide();const o=document.createElement('div');o.className='lvup';o.innerHTML=`<div class="lvc"><div class="lvp">${pet3('pet3dx',200)}</div><h1>¡${esc(S.pet.name)} subió de nivel!</h1><p><img class="ci" style="width:1.8em;height:1.8em" src="img/xp.png" alt="XP"> <b>Nivel ${l+1}</b> · ${STG[stgL(l)]}</p><p class="mu">${stgL(l)>stgL(l-1)?(stgL(l)>Math.max(socCap(),stm(S.pt,S.xp))?'Ya podría crecer, pero necesita a tu familia: crea o llena una cápsula.':'¡Evolucionó! Ahora es '+STG[stgL(l)].toLowerCase()+'.'):l===1?'Estrenó una estrellita':l===2?'Estrenó un moño':l>=3?'¡Ahora lleva corona!':''}</p><button class="btn" onclick="this.closest('.lvup').remove();p3show()">¡Qué orgullo!</button></div>`;$('.app').appendChild(o);p3mount();burst(44)}
 
 /* ---------- helpers ---------- */
-function toast(m){const t=$('#ts');t.textContent=m;t.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('show'),2000)}
+function toast(m){if(/no se |no pudi|revisa tu conexi|error|no fue posible/i.test(m))sfx('warn');const t=$('#ts');t.textContent=m;t.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('show'),2000)}
 /* Economía: crecimiento (xp) y Lumis (moneda). Las dos son lentas y tienen tope diario para que no se regalen. */
 const CAP_X=45,CAP_C=20,CAP_E=30;
 const LI='<img class="ci" src="img/lumis.png" alt="Lumis">',XI='<img class="ci" src="img/xp.png" alt="XP">';
@@ -1555,7 +1555,7 @@ function smShow(tk){const f=$('#smf');if(!f)return;const red=Math.random()<.35,w
  let x,y,t=0;do{x=Math.random()*(w-sz-20)+10;y=Math.random()*(h-sz-20)+10;t++}while(t<20&&Math.abs(x+sz/2-w/2)<50&&Math.abs(y+sz/2-h/2)<50);
  const b=document.createElement('button');b.className='smb '+(red?'r':'g');b.style.cssText=`left:${x}px;top:${y}px;width:${sz}px;height:${sz}px`;b.setAttribute('aria-label',red?'Rojo, no lo toques':'Verde, tócalo');
  b.onpointerdown=e=>{e.preventDefault();if(!SM||SM.tk!==tk||SM.st!=='play')return;b.remove();SM.b=null;
-  if(red){SM.st='lose';if(navigator.vibrate)try{navigator.vibrate(120)}catch(e){}smDraw()}
+  if(red){SM.st='lose';sfx('lose');if(navigator.vibrate)try{navigator.vibrate(120)}catch(e){}smDraw()}
   else{SM.n++;if(SM.n>=SM.need){SM.st='win';smWin();smDraw()}else{const p=$('.smo .mu');if(p)p.textContent=SM.n+' de '+SM.need+' verdes';smNext(180+Math.random()*320)}}};
  f.appendChild(b);SM.b=b;
  setTimeout(()=>{if(!SM||SM.tk!==tk||SM.st!=='play'||SM.b!==b)return;b.remove();SM.b=null;smNext(160+Math.random()*300)},SM.ms*(.85+Math.random()*.3))}
@@ -2113,8 +2113,8 @@ function arc(){
  <section class="card"><h3>¿Cómo quieres contar hoy?</h3><div class="qp">${Object.entries(TY).map(([k,v])=>`<button onclick="compose('${k}')">${ic(v.i,18)}${v.l}</button>`).join('')}</div></section>
  <button class="ckcard" onclick="openCk()">${pi('pregunta',44)}<span><b>Cuéntale a ${esc(S.pet.name)} tu día</b><i>Una pregunta, tu respuesta y a tu diario</i></span></button>
  ${wrapCard()}${memCard()}${bookCard(n)}${afChips()}${arcList(S.af)}`}
-function delPost(id){if(!confirm('¿Eliminar esta historia'+(S.group?' para todo el grupo':'')+'?'))return;CLOUD.deletePost(id).then(()=>toast('Historia eliminada')).catch(()=>toast('No se eliminó. Revisa tu conexión e inténtalo otra vez.'))}
-function react(id,j){const p=S.posts.find(q=>q.id===id);if(p&&window.CLOUD&&CLOUD.ready)CLOUD.react(id,j,!p.m[j]).catch(()=>toast('No se guardó tu reacción. Revisa tu conexión e inténtalo otra vez.'))}
+function delPost(id){if(!confirm('¿Eliminar esta historia'+(S.group?' para todo el grupo':'')+'?'))return;CLOUD.deletePost(id).then(()=>{sfx('del');toast('Historia eliminada')}).catch(()=>toast('No se eliminó. Revisa tu conexión e inténtalo otra vez.'))}
+function react(id,j){sfx('pop');const p=S.posts.find(q=>q.id===id);if(p&&window.CLOUD&&CLOUD.ready)CLOUD.react(id,j,!p.m[j]).catch(()=>toast('No se guardó tu reacción. Revisa tu conexión e inténtalo otra vez.'))}
 
 /* ---------- family ---------- */
 /* QR sin librerías: modo bytes, corrección M, versiones 1 a 6 (hasta 106 caracteres). Devuelve un SVG. */
@@ -2410,7 +2410,7 @@ function backTop(){
  return false}
 try{history.replaceState({c:0},'');history.pushState({c:1},'');
  window.addEventListener('popstate',()=>{if(backTop())history.pushState({c:1},'');else if(history.state&&history.state.c===0){/* sale de la app */history.back()}})}catch(e){}
-const BUILD=157;
+const BUILD=158;
 async function updChk(){if(!NATIVE)return;try{if(sessionStorage.getItem('capsula_updx'))return}catch(e){}
  try{const r=await fetch((CFG().webUrl||'https://conandres.github.io/Capsula/')+'latest.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j&&+j.build>BUILD){S.upd=+j.build;soft()}}catch(e){}}
 const updCard=()=>S.upd?`<section class="card upd"><div class="row sp"><span class="tx"><b>Hay una versión nueva de Cápsula</b><span class="mu">Actualízala desde la tienda para tener las últimas mejoras.</span></span><button class="btn s" onclick="updX()">Entendido</button></div></section>`:'';
@@ -2507,6 +2507,9 @@ function chatSend(e){e.preventDefault();const i=$('#ci'),t=(i.value||'').trim();
  const c=S.chat,id=c.id,tid='tmp'+Date.now();buzz(14);sfx('send');const bt=$('.cin .btn');if(bt){bt.classList.remove('fly');void bt.offsetWidth;bt.classList.add('fly')}
  if(c.msgs){c.msgs=c.msgs.concat([{id:tid,f:myUid(),t,ts:Date.now(),tmp:1}]);chatPaint();const m=$('#cm');if(m)m.scrollTop=m.scrollHeight}
  CLOUD.fr.send(id,t).catch(()=>{toast('No se pudo enviar. Revisa tu conexión');i.value=t;if(S.chat&&S.chat.id===id&&S.chat.msgs){S.chat.msgs=S.chat.msgs.filter(x=>x.id!==tid);chLast=S.chat.msgs.length;chatPaint()}});i.focus()}
+/* Errores no capturados: se guardan y los de permisos/red avisan */
+addEventListener('unhandledrejection',e=>{try{const r=e.reason||{},c=r.code||'';console.warn('Promesa sin capturar',r);localStorage.setItem('capsula_lasterr',String(r.message||r).slice(0,160)+'|'+Date.now());if(c==='permission-denied'||c==='unavailable'||c==='resource-exhausted')APP.listenErr(c)}catch(_){}});
+addEventListener('error',e=>{try{localStorage.setItem('capsula_lasterr',String(e.message||'').slice(0,160)+'|'+Date.now())}catch(_){}});
 /* ---------- Sonidos (sintetizados, sin archivos) ---------- */
 const SND={on:(()=>{try{return localStorage.getItem('capsula_snd')!=='0'}catch(e){return true}})(),c:null,t:{}};
 function sndCtx(){try{if(!SND.c){const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;SND.c=new A()}if(SND.c.state==='suspended')SND.c.resume();return SND.c}catch(e){return null}}
@@ -2515,7 +2518,12 @@ const SFX={tap:c=>[[880,0,.04,'sine',.05]],ok:c=>[[523,0,.14,'triangle',.12],[65
  big:c=>[[110,0,.18,'sine',.2,55],[523,.06,.14,'triangle',.1],[659,.14,.14,'triangle',.1],[1047,.22,.3,'triangle',.1]],
  coin:c=>[[988,0,.09,'square',.05],[1319,.07,.22,'square',.05]],level:c=>[[523,0,.16,'triangle',.13],[659,.14,.16,'triangle',.13],[784,.28,.16,'triangle',.13],[1047,.42,.4,'triangle',.14],[1319,.58,.5,'sine',.1]],
  send:c=>[[420,0,.16,'sine',.08,900]],recv:c=>[[784,0,.1,'sine',.1],[1047,.09,.18,'sine',.1]],count:c=>[[660,0,.12,'sine',.12]],go:c=>[[880,0,.1,'triangle',.13],[1319,.09,.3,'triangle',.13]],
- warn:c=>[[220,0,.12,'sawtooth',.06],[196,.14,.16,'sawtooth',.06]],pop:c=>[[600,0,.12,'sine',.08,1200]]};
+ warn:c=>[[220,0,.12,'sawtooth',.06],[196,.14,.16,'sawtooth',.06]],pop:c=>[[600,0,.12,'sine',.08,1200]],
+ hello:c=>[[880,0,.08,'sine',.09,1320],[1175,.1,.12,'sine',.09,1568]],cheer:c=>[[659,0,.08,'triangle',.1],[784,.07,.08,'triangle',.1],[988,.14,.08,'triangle',.1],[1319,.21,.2,'triangle',.11]],
+ munch:c=>[[240,0,.06,'square',.05,150],[260,.1,.06,'square',.05,160],[240,.2,.06,'square',.05,150]],splash:c=>[[500,0,.2,'sine',.08,200],[900,.08,.12,'sine',.05,400],[700,.18,.14,'sine',.05,300]],
+ wobble:c=>[[300,0,.08,'sine',.07,250],[250,.09,.08,'sine',.07,300],[300,.18,.1,'sine',.07,250]],yawn:c=>[[500,0,.5,'sine',.07,180]],shiver:c=>[[700,0,.04,'sine',.05],[740,.05,.04,'sine',.05],[700,.1,.04,'sine',.05],[740,.15,.04,'sine',.05]],
+ lose:c=>[[392,0,.16,'triangle',.11],[330,.15,.16,'triangle',.11],[262,.3,.3,'triangle',.11]],open:c=>[[500,0,.07,'sine',.05,750]],del:c=>[[500,0,.14,'sine',.07,200]]};
+const P3SFX={hello:'hello',cheer:'cheer',bow:'ok',boing:'splash',eat:'munch',shake:'wobble',shiver:'shiver',yawn:'yawn'};
 function sfx(n){if(!SND.on||!SFX[n])return;const now=performance.now();if(SND.t[n]&&now-SND.t[n]<70)return;SND.t[n]=now;const c=sndCtx();if(!c)return;try{const t=c.currentTime+.01;SFX[n](c).forEach(([f,o,d,ty,v,f2])=>tone(c,f,t+o,d,ty,v,f2))}catch(e){}}
 function sndToggle(on){SND.on=!!on;try{localStorage.setItem('capsula_snd',on?'1':'0')}catch(e){}if(on)sfx('ok');}
 const sndCard=()=>`<div class="card"><h3 class="h3i">${pi('notificaciones',28)}Sonidos</h3><label class="chk"><input type="checkbox" ${SND.on?'checked':''} onchange="sndToggle(this.checked)"><span>Sonidos de la app</span></label><p class="mu">Pequeños sonidos al tocar, ganar Lumis, subir de nivel y recibir mensajes.</p></div>`;
@@ -2540,7 +2548,7 @@ const VIEW={home,mundo,caps,cap,act,tienda,perfil,arc,triv,amigos};
 
 /* ---------- publish ---------- */
 function busySheet(t,d){showSheet(`<div class="bz" role="status" aria-live="polite"><i class="sp"></i><h2>${t}</h2><p class="mu">${d}</p></div>`);const x=$('#sh .x');if(x)x.style.display='none'}
-function showSheet(h){const s=$('#sh');s.innerHTML=`<div class="pn" role="dialog" aria-modal="true"><button class="x" onclick="cl()" aria-label="Cerrar">${ic('x',18)}</button>${h}</div>`;s.classList.add('open');try{psFill()}catch(e){}}
+function showSheet(h){sfx('open');const s=$('#sh');s.innerHTML=`<div class="pn" role="dialog" aria-modal="true"><button class="x" onclick="cl()" aria-label="Cerrar">${ic('x',18)}</button>${h}</div>`;s.classList.add('open');try{psFill()}catch(e){}}
 function cl(){S.rdm=0;clearInterval(C.tm);if(C.rec&&C.rec.state!=='inactive'){C.discard=true;try{C.rec.stop()}catch(e){}}if(C.stream)C.stream.getTracks().forEach(t=>t.stop());S.profileOpen=false;$('#sh').classList.remove('open')}
 $('#sh').addEventListener('click',e=>{if(e.target.id==='sh'&&!$('.bz'))cl()});
 const toDef=()=>S.group?({familia:'Toda la familia',pareja:'Mi pareja',amigos:'Mis amigos'})[gtype()]:'Mi yo del futuro';
@@ -2629,7 +2637,7 @@ function doPub(k,ok){
  if(JSON.stringify(p.x).length>850000){toast('Ese archivo pesa demasiado. Prueba con uno más liviano.');return}
  draftClear(k);buzz('ok');
  if(syncOff())setTimeout(()=>toast('Guardado en tu celular. Se sube solo cuando tengas internet.'),900);
- CLOUD.publish(p).then(()=>{track('post',k);soft()}).catch(()=>toast('Tu historia no se guardó. Revisa tu conexión e inténtalo otra vez.'));
+ CLOUD.publish(p).then(()=>{track('post',k);sfx('ok');soft()}).catch(()=>toast('Tu historia no se guardó. Revisa tu conexión e inténtalo otra vez.'));
  S.types.add(k);S.total=(S.total||0)+1;
  if(!S.posted){S.posted=true;S.streak++;S.best=Math.max(S.best||0,S.streak);S.last=today();setTimeout(()=>{toast('¡Racha de '+S.streak+(S.streak>1?' días':' día')+'!');burst(26);streakReward()},1100)}
  S.prompt=null;cl();if(S.group){S.tab='cap';S.sub='recuerdos'}else S.tab='arc';S.bub={t:say(PREACT[k]||PREACT.foto),o:null,q:null};S.bubT=Date.now();{const sh=S.group&&Object.keys(S.members).length>1,m=sh?1.5:S.group?1:.5;rw(Math.max(1,Math.round(TY[k].xp*m)),Math.max(1,Math.round(TY[k].c*m)))}
