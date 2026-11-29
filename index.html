@@ -2329,9 +2329,9 @@ function personas(){
  ${S.group.ownerUid!==me||Object.keys(S.members).length===1?`<button class="btn s w" onclick="leave()">${Object.keys(S.members).length===1?'Eliminar esta cápsula':'Salir de esta cápsula'}</button>`:'<p class="mu">Eres la persona dueña. Para salir, toca el nombre de alguien y pásale la cápsula.</p>'}`}
 function coverPick(){const i=document.createElement('input');i.type='file';i.accept='image/*';i.onchange=()=>{const f=i.files&&i.files[0];if(!f)return;const im=new Image();im.onload=()=>{let m=720,q=.62,u='';for(let n=0;n<5;n++){const k=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));c.getContext('2d').drawImage(im,0,0,c.width,c.height);u=c.toDataURL('image/jpeg',q);if(u.length<=90000)break;m=Math.round(m*.8);q=Math.max(.4,q-.06)}
  if(u.length>95000){toast('La foto es muy pesada. Elige una más pequeña o recórtala.');return}coverSet(u)};im.onerror=()=>toast('Esa foto no se pudo abrir. Prueba con otra imagen.');im.src=URL.createObjectURL(f)};i.click()}
-async function coverSet(u){const g=S.group;if(!g||g.ownerUid!==S.user.uid)return;
+async function coverSet(u){const g=S.group;if(!g||g.ownerUid!==S.user.uid)return;toast(u?'Guardando portada…':'Quitando portada…');
  try{await CLOUD.setCover(g.id,u);g.cover=u;const f=S.families.find(x=>x.id===g.id);if(f)f.cover=u;toast(u?'Portada guardada':'Portada quitada');render()}
- catch(e){toast(/permission|insufficient/i.test(String(e&&(e.code||e.message)))?'Falta publicar las reglas nuevas en Firebase':'No se pudo guardar la portada. Revisa tu conexión')}}
+ catch(e){console.warn('Portada',e);toast(/permission|insufficient/i.test(String(e&&(e.code||e.message)))?'Firebase rechazó la portada: copia y publica las reglas nuevas del repositorio':'No se pudo guardar la portada. Revisa tu conexión')}}
 function caps(){
  const L=S.families;
  return `<div class="spch"><h2>Mis cápsulas</h2><span class="tag spc shr">${ic('users',14)}Compartido</span></div>
@@ -2410,7 +2410,7 @@ function backTop(){
  return false}
 try{history.replaceState({c:0},'');history.pushState({c:1},'');
  window.addEventListener('popstate',()=>{if(backTop())history.pushState({c:1},'');else if(history.state&&history.state.c===0){/* sale de la app */history.back()}})}catch(e){}
-const BUILD=158;
+const BUILD=159;
 async function updChk(){if(!NATIVE)return;try{if(sessionStorage.getItem('capsula_updx'))return}catch(e){}
  try{const r=await fetch((CFG().webUrl||'https://conandres.github.io/Capsula/')+'latest.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j&&+j.build>BUILD){S.upd=+j.build;soft()}}catch(e){}}
 const updCard=()=>S.upd?`<section class="card upd"><div class="row sp"><span class="tx"><b>Hay una versión nueva de Cápsula</b><span class="mu">Actualízala desde la tienda para tener las últimas mejoras.</span></span><button class="btn s" onclick="updX()">Entendido</button></div></section>`:'';
@@ -2513,16 +2513,21 @@ addEventListener('error',e=>{try{localStorage.setItem('capsula_lasterr',String(e
 /* ---------- Sonidos (sintetizados, sin archivos) ---------- */
 const SND={on:(()=>{try{return localStorage.getItem('capsula_snd')!=='0'}catch(e){return true}})(),c:null,t:{}};
 function sndCtx(){try{if(!SND.c){const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;SND.c=new A()}if(SND.c.state==='suspended')SND.c.resume();return SND.c}catch(e){return null}}
-function tone(c,f,t0,d,type,v,f2){const o=c.createOscillator(),g=c.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t0);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t0+d);g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(v,t0+.012);g.gain.exponentialRampToValueAtTime(.0001,t0+d);o.connect(g);g.connect(c.destination);o.start(t0);o.stop(t0+d+.02)}
-const SFX={tap:c=>[[880,0,.04,'sine',.05]],ok:c=>[[523,0,.14,'triangle',.12],[659,.08,.14,'triangle',.12],[784,.16,.22,'triangle',.12]],
- big:c=>[[110,0,.18,'sine',.2,55],[523,.06,.14,'triangle',.1],[659,.14,.14,'triangle',.1],[1047,.22,.3,'triangle',.1]],
- coin:c=>[[988,0,.09,'square',.05],[1319,.07,.22,'square',.05]],level:c=>[[523,0,.16,'triangle',.13],[659,.14,.16,'triangle',.13],[784,.28,.16,'triangle',.13],[1047,.42,.4,'triangle',.14],[1319,.58,.5,'sine',.1]],
- send:c=>[[420,0,.16,'sine',.08,900]],recv:c=>[[784,0,.1,'sine',.1],[1047,.09,.18,'sine',.1]],count:c=>[[660,0,.12,'sine',.12]],go:c=>[[880,0,.1,'triangle',.13],[1319,.09,.3,'triangle',.13]],
- warn:c=>[[220,0,.12,'sawtooth',.06],[196,.14,.16,'sawtooth',.06]],pop:c=>[[600,0,.12,'sine',.08,1200]],
- hello:c=>[[880,0,.08,'sine',.09,1320],[1175,.1,.12,'sine',.09,1568]],cheer:c=>[[659,0,.08,'triangle',.1],[784,.07,.08,'triangle',.1],[988,.14,.08,'triangle',.1],[1319,.21,.2,'triangle',.11]],
- munch:c=>[[240,0,.06,'square',.05,150],[260,.1,.06,'square',.05,160],[240,.2,.06,'square',.05,150]],splash:c=>[[500,0,.2,'sine',.08,200],[900,.08,.12,'sine',.05,400],[700,.18,.14,'sine',.05,300]],
- wobble:c=>[[300,0,.08,'sine',.07,250],[250,.09,.08,'sine',.07,300],[300,.18,.1,'sine',.07,250]],yawn:c=>[[500,0,.5,'sine',.07,180]],shiver:c=>[[700,0,.04,'sine',.05],[740,.05,.04,'sine',.05],[700,.1,.04,'sine',.05],[740,.15,.04,'sine',.05]],
- lose:c=>[[392,0,.16,'triangle',.11],[330,.15,.16,'triangle',.11],[262,.3,.3,'triangle',.11]],open:c=>[[500,0,.07,'sine',.05,750]],del:c=>[[500,0,.14,'sine',.07,200]]};
+function tone(c,f,t0,d,type,v,f2){const g=c.createGain(),lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2600;g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(v,t0+.02);g.gain.exponentialRampToValueAtTime(.0001,t0+d);g.connect(lp);lp.connect(c.destination);
+ [[1,1],[2,.18]].forEach(([m,a])=>{const o=c.createOscillator(),h=c.createGain();o.type='sine';o.frequency.setValueAtTime(f*m,t0);if(f2)o.frequency.exponentialRampToValueAtTime(f2*m,t0+d);h.gain.value=a;o.connect(h);h.connect(g);o.start(t0);o.stop(t0+d+.05)})}
+/* Sonidos suaves tipo campanita/burbuja: solo senoidales, volumen bajo, cola larga */
+const SFX={tap:c=>[[1400,0,.035,'sine',.018]],
+ ok:c=>[[659,0,.35,'sine',.07],[988,.09,.5,'sine',.06]],
+ big:c=>[[165,0,.3,'sine',.12,110],[523,.08,.5,'sine',.06],[784,.16,.6,'sine',.06]],
+ coin:c=>[[1568,0,.3,'sine',.05],[2093,.06,.45,'sine',.04]],
+ level:c=>[[523,0,.7,'sine',.06],[659,.1,.7,'sine',.06],[784,.2,.8,'sine',.06],[1047,.32,1.1,'sine',.06]],
+ send:c=>[[500,0,.14,'sine',.04,820]],recv:c=>[[880,0,.25,'sine',.06,1100]],
+ count:c=>[[392,0,.18,'sine',.07]],go:c=>[[659,0,.4,'sine',.07],[988,.08,.6,'sine',.06]],
+ warn:c=>[[330,0,.25,'sine',.06],[262,.16,.35,'sine',.06]],pop:c=>[[520,0,.1,'sine',.05,900]],
+ hello:c=>[[1100,0,.1,'sine',.05,1500],[1400,.1,.14,'sine',.04,1800]],cheer:c=>[[784,0,.3,'sine',.05],[988,.08,.3,'sine',.05],[1319,.16,.5,'sine',.05]],
+ munch:c=>[[220,0,.07,'sine',.07,140],[240,.12,.07,'sine',.07,150]],splash:c=>[[600,0,.18,'sine',.05,300],[900,.07,.12,'sine',.03,450]],
+ wobble:c=>[[330,0,.12,'sine',.04,280],[300,.12,.14,'sine',.04,340]],yawn:c=>[[420,0,.6,'sine',.04,220]],shiver:c=>[[900,0,.05,'sine',.02]],
+ lose:c=>[[330,0,.3,'sine',.06],[247,.2,.5,'sine',.06]],open:c=>[[600,0,.08,'sine',.025,780]],del:c=>[[440,0,.16,'sine',.04,260]]};
 const P3SFX={hello:'hello',cheer:'cheer',bow:'ok',boing:'splash',eat:'munch',shake:'wobble',shiver:'shiver',yawn:'yawn'};
 function sfx(n){if(!SND.on||!SFX[n])return;const now=performance.now();if(SND.t[n]&&now-SND.t[n]<70)return;SND.t[n]=now;const c=sndCtx();if(!c)return;try{const t=c.currentTime+.01;SFX[n](c).forEach(([f,o,d,ty,v,f2])=>tone(c,f,t+o,d,ty,v,f2))}catch(e){}}
 function sndToggle(on){SND.on=!!on;try{localStorage.setItem('capsula_snd',on?'1':'0')}catch(e){}if(on)sfx('ok');}
