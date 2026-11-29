@@ -1451,7 +1451,7 @@ function fpCard(){let off=0,was=0;try{off=localStorage.getItem('capsula_fp')==='
  if(d===L.length){if(!was){try{localStorage.setItem('capsula_fpd','1')}catch(e){}setTimeout(()=>{toast('¡Tu cápsula está lista!');burst(36);hopPet();bubSay('¡Lo logramos! Ahora a llenarla de recuerdos')},400)}return''}
  if(off)return'';
  const cur=L.findIndex(x=>!x[3]);
- return `<section class="card" id="fp"><div class="row sp"><h3>Tus ${L.length} primeros pasos</h3><button class="lnk" onclick="fpOff()">Ocultar</button></div><span class="mu">${d} de ${L.length} · Así queda Cápsula lista para tu familia.</span><div class="bar" style="margin:8px 0 4px"><i style="width:${d/L.length*100}%"></i></div>${L.map((x,k)=>`<button class="opc ${k===cur?'fpc':''}" ${x[3]?'disabled':''} onclick="${x[4]}"><span class="ti">${ic(x[3]?'check':k===cur?'pen':'star',22)}</span><span class="tx"><b style="${x[3]?'text-decoration:line-through;opacity:.6':''}">${x[1]}</b><span class="mu">${x[2]}${x[6]&&!x[3]?' · +'+x[6]+' Lumis':''}</span></span>${k===cur?`<span class="fpb">${x[5]}</span>`:''}</button>`).join('')}</section>`}
+ return `<section class="card" id="fp"><div class="row sp"><h3>Tus ${L.length} primeros pasos</h3><button class="lnk" onclick="fpOff()">Ocultar</button></div><span class="mu">${d} de ${L.length} · Así queda Cápsula lista para tu familia.</span><div class="bar" style="margin:8px 0 4px"><i style="width:${d/L.length*100}%"></i></div>${L.map((x,k)=>`<button class="opc ${k===cur?'fpc':''}" ${x[3]?'disabled':''} onclick="${x[4]}"><span class="ti">${x[3]?ic('check',22):pi(({f:'mascota',h:'diario',c:'capsulas',i:'compartir'})[x[0]]||'listo',26)}</span><span class="tx"><b style="${x[3]?'text-decoration:line-through;opacity:.6':''}">${x[1]}</b><span class="mu">${x[2]}${x[6]&&!x[3]?' · +'+x[6]+' Lumis':''}</span></span>${k===cur?`<span class="fpb">${x[5]}</span>`:''}</button>`).join('')}</section>`}
 let fpBusy=false;
 function fpClaim(L){if(fpBusy||!S.user)return;fpBusy=true;let g=0;S.fpR=S.fpR||{};L.forEach(x=>{if(x[3]&&x[6]&&!S.fpR[x[0]]){S.fpR[x[0]]=1;g+=x[6]}});
  if(g){S.lm=(S.lm||0)+g;S.lmT=Date.now();save();toast('+'+g+' Lumis por tu paso');burst(24);p3play('cheer')}fpBusy=false}
@@ -2410,7 +2410,7 @@ function backTop(){
  return false}
 try{history.replaceState({c:0},'');history.pushState({c:1},'');
  window.addEventListener('popstate',()=>{if(backTop())history.pushState({c:1},'');else if(history.state&&history.state.c===0){/* sale de la app */history.back()}})}catch(e){}
-const BUILD=161;
+const BUILD=162;
 async function updChk(){if(!NATIVE)return;try{if(sessionStorage.getItem('capsula_updx'))return}catch(e){}
  try{const r=await fetch((CFG().webUrl||'https://conandres.github.io/Capsula/')+'latest.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j&&+j.build>BUILD){S.upd=+j.build;soft()}}catch(e){}}
 const updCard=()=>S.upd?`<section class="card upd"><div class="row sp"><span class="tx"><b>Hay una versión nueva de Cápsula</b><span class="mu">Actualízala desde la tienda para tener las últimas mejoras.</span></span><button class="btn s" onclick="updX()">Entendido</button></div></section>`:'';
