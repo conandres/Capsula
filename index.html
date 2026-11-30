@@ -163,7 +163,7 @@ button.frl{background:none;border:0;padding:0;font:inherit;color:inherit;cursor:
 .mb.new{animation:mbin .28s cubic-bezier(.2,1.3,.4,1)}@keyframes mbin{from{transform:translateY(10px) scale(.94);opacity:0}to{transform:none;opacity:1}}
 .cin{display:flex;gap:8px;padding:10px 12px max(12px,env(safe-area-inset-bottom,0px));border-top:1px solid var(--line,#0001);background:var(--top-bg,var(--bg))}.cin .in{flex:1;min-width:0;border-radius:22px}.cin .btn{width:48px;padding:0;display:grid;place-items:center;border-radius:50%}
 @media (prefers-reduced-motion:reduce){.chat,.chat.out,.mb.new{animation:none}}
-</style><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#F6F3FF"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Cápsula"><link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"></head><body>
+.bon{display:inline-block;margin-top:4px;padding:2px 9px;border-radius:99px;background:linear-gradient(135deg,#FFD66B,#FF9F43);color:#5a2d00;font-weight:800;font-size:12px}.soc .tx{min-width:0;flex:1}.rgs{display:flex;justify-content:space-between;gap:6px;width:100%;margin-top:6px}.rg{position:relative;width:15.5%;max-width:58px;aspect-ratio:1}.rg svg{width:100%;height:100%;display:block}.rg .t{fill:none;stroke:var(--soft2);stroke-width:3.4}.rg .v{fill:none;stroke-width:3.4;stroke-linecap:round;transition:stroke-dasharray .8s cubic-bezier(.2,.8,.2,1)}.rg img{position:absolute;inset:24%;width:52%;height:52%;object-fit:contain}.rg b{position:absolute;inset:0;display:grid;place-items:center;font-size:17px}.rg.low{animation:rgp 1.4s ease-in-out infinite}@keyframes rgp{50%{transform:scale(1.08)}}</style><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#F6F3FF"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Cápsula"><link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"></head><body>
 <title>Cápsula</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -869,7 +869,7 @@ const NTIPS={food:['apple','Comida','Arrastra la comida hasta su boca.'],
 function guideTip(k,force){const t=NTIPS[k];if(!t)return;let seen=false;try{seen=localStorage.getItem('capsula_tg_'+k)==='1';localStorage.setItem('capsula_tg_'+k,'1')}catch(e){}
  if(seen&&!force)return;
  setTimeout(()=>nubiSheet({k:'Tip',ic:t[0],t:t[1],x:t[2],fly:1,extra:'<button class="btn w" onclick="cl()">¡Entendido!</button>'}),force?0:350)}
-function wardOpen(){if(S.pet.kind!=='nube')guideTip('ward');if(S.pet.kind==='nube'){showSheet(`<div class="ward"><h2>Nubi no usa ropa</h2><p class="mu">Nubi es la guía de Cápsula y se queda tal cual. Cambia a otra mascota (conejo, gato…) para vestirla.</p><button class="btn w" onclick="cl()">Entendido</button></div>`);return}showSheet(`<div class="ward"><h2>Armario de ${esc(S.pet.name)}</h2><p class="mu">Elige una categoría a la izquierda. Una prenda por categoría; la ves puesta en tu mascota.</p>${closetGrid()}</div>`)}
+function wardOpen(){if(S.pet.kind!=='nube')guideTip('ward');if(S.pet.kind==='nube'){showSheet(`<div class="ward"><h2>Nubi no usa ropa</h2><p class="mu">Nubi es la guía de Cápsula y se queda tal cual. Cambia a otra mascota (conejo, gato…) para vestirla.</p><button class="btn w" onclick="cl()">Entendido</button></div>`);return}showSheet(`<div class="ward"><h2>Armario de ${esc(S.pet.name)}</h2>${closetGrid()}</div>`)}
 const ROOMS=[{id:'',n:'Cielo',p:0,bg:'linear-gradient(180deg,#fde3f1,#f6d5ef)'},{id:'ocaso',n:'Atardecer',p:60,bg:'linear-gradient(180deg,#ffb199,#ff7aa2 70%,#c86dd7)'},{id:'bosque',n:'Bosque',p:90,bg:'linear-gradient(180deg,#b9e6a8,#6fc28b 75%,#3f8f6a)'},{id:'playa',n:'Playa',p:110,bg:'linear-gradient(180deg,#9fdcff,#6cc3f0 60%,#f4dca0)'},{id:'espacio',n:'Espacio',p:150,bg:'linear-gradient(180deg,#1b1650,#2e2a7a 70%,#4b3aa0)'}];
 const ACCP={sombrero:150,camiseta:120,rayas:160,sudadera:220,jean:140,falda:160,short:120};
 const ownedRoom=id=>!id||S.unl.includes('rm:'+id);
@@ -886,7 +886,7 @@ function shopBuy(kind,id){cl();let p;
 const SHP=120,SHMAX=2;
 function shieldBuy(){cl();if((S.sh||0)>=SHMAX||(S.lm||0)<SHP)return;S.lm-=SHP;S.sh=(S.sh||0)+1;burst(22);toast('¡Escudo listo! Cuida tu racha');shopSave()}
 function shieldAsk(){const n=S.sh||0;if(n>=SHMAX){toast('Ya tienes el máximo de escudos');return}if((S.lm||0)<SHP){toast('Te faltan '+(SHP-(S.lm||0))+' Lumis');return}
- showSheet(`<div class="gd"><h2 style="text-align:center">Escudo de racha</h2><p class="mu c">Si un día no cuentas nada, el escudo protege tu racha. Cuesta ${LI} ${SHP}.</p><button class="btn w" onclick="shieldBuy()">Comprar</button><button class="btn s w" onclick="cl()">Ahora no</button></div>`)}
+ showSheet(`<div class="gd"><h2 style="text-align:center">Escudo de racha</h2><button class="btn w" onclick="shieldBuy()">Comprar</button><button class="btn s w" onclick="cl()">Ahora no</button></div>`)}
 function shopOpen(){cl();S.ms='tienda';S.tool=null;if(S.tab!=='mundo')go('mundo');else render();const m=$('#mn');if(m)m.scrollTop=0}
 const shopHTML=()=>{return `<section class="card" id="shop"><div class="row sp"><h3>Tienda</h3><b class="pr">${LI} ${S.lm||0}</b></div>
 
@@ -960,14 +960,14 @@ function plusOpen(why){
  const R={members:'Esa cápsula ya tiene '+LIM.free.members+' personas, el máximo del plan gratis.',media:'Esta cápsula llegó al espacio del plan gratis ('+LIM.free.media+' fotos, dibujos, videos y audios).',acc:'Ese accesorio es de Cápsula Plus.',col:'Elegir tus colores es de Cápsula Plus.'}[why]||'';
  showSheet(`<h2>Cápsula Plus</h2>${R?`<p><b>${R}</b></p>`:''}
  <ul class="mu" style="padding-left:18px;line-height:1.7"><li>Sin límite de personas en tus cápsulas</li><li>Más espacio: ${LIM.plus.media} fotos, dibujos, videos y audios por cápsula</li><li>Colores a tu gusto, sin límites</li><li>Accesorios exclusivos para tu mascota</li><li>Sin anuncios</li></ul>
- <p class="mu">Tus recuerdos nunca se borran: si llegas a un límite solo no podrás añadir más hasta que liberes espacio o te pases a Plus.</p>
+ 
  ${BILLING.ok()?`<button class="btn w" onclick="BILLING.buy(SKU.anio)">Plus anual</button><button class="btn s w" onclick="BILLING.buy(SKU.mes)">Plus mensual</button><p class="mu">El precio final lo ves en Google Play antes de pagar. Cancelas cuando quieras desde Google Play.</p>`:'<button class="btn w" disabled>Próximamente en Google Play</button>'}
  <button class="btn s w" onclick="cl()">Ahora no</button>`)}
 function plusSync(){if(!S.user||!window.CLOUD||!CLOUD.ready||!plusLive())return;
  S.families.forEach(f=>{if(f.ownerUid!==S.user.uid||!S.ent)return;const want=realPlus()?'plus':'free';if((f.plan||'free')!==want)CLOUD.syncPlan(f.id,want).then(()=>{f.plan=want}).catch(()=>{})})}
 function plusCard(){if(!plusLive())return'';const n=S.families.length;
  return `<div class="card"><h3>Cápsula Plus</h3><p>Tu plan: <b>${isPlus()?'Plus':'Gratis'}</b></p>
- ${isPlus()?'':`<p class="mu">Hasta ${LIM.free.members} personas por cápsula.</p>`}
+ ${isPlus()?'':``}
  <label class="lb" id="acl">Color de la app</label><div class="th" role="radiogroup" aria-labelledby="acl">${ACOL.map(x=>`<button class="thb ${S.accent===x.c&&isPlus()?'on':''}" role="radio" aria-checked="${S.accent===x.c&&isPlus()}" onclick="setAccent('${x.c}')"><span class="sw" style="background:${x.c}">${isPlus()?'':ic('lock',12,2.2)}</span>${x.n}</button>`).join('')}</div>
  ${S.accent&&isPlus()?'<button class="btn s w" onclick="setAccent(\'\')">Quitar color</button>':''}
  <button class="btn ${isPlus()?'s ':''}w" onclick="plusOpen('')">${isPlus()?'Ver mis ventajas':'Ver Cápsula Plus'}</button>
@@ -1159,7 +1159,7 @@ function welcome(){
   <div class="obt"><div class="obs" id="obs" aria-hidden="true">${cards.map((_,k)=>`<i class="${k?'':'on'}"></i>`).join('')}</div><button class="skip" id="skp" onclick="CR.go(CR.n-1)">Saltar</button></div>
   <div class="cr" id="cr" tabindex="0" aria-label="Bienvenida a Cápsula">${cards.map((c,k)=>`<div class="ct${k?'':' act'}"><h1 class="obh">${c[0]}</h1><p class="mu obp">${c[3]}</p><div class="ill" aria-label="${esc(c[1])}">${c[2]}</div></div>`).join('')}</div>
  </div>
- <div class="cta" data-last="0"><button class="btn w nx" onclick="CR.next()">Siguiente →</button><button class="lnk nx" style="align-self:center;padding:6px" onclick="gsheet()">Ya tengo cuenta</button><button class="gbtn gx" onclick="gsheet()">${GLOGO} Continuar con Google</button><p class="mu c gx">Para ti solo, en pareja, con amigos o en familia.</p></div>`}
+ <div class="cta" data-last="0"><button class="btn w nx" onclick="CR.next()">Siguiente →</button><button class="lnk nx" style="align-self:center;padding:6px" onclick="gsheet()">Ya tengo cuenta</button><button class="gbtn gx" onclick="gsheet()">${GLOGO} Continuar con Google</button></div>`}
 const CR={t:null,i:0,n:6,ms:3000,hold:0};
 function bindCr(){const c=$('#cr');if(!c)return;CR.i=0;
  const w=()=>c.firstElementChild.offsetWidth+12,RM=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -1231,7 +1231,7 @@ const remCard=()=>{if(!NATIVE)return'';const c=remGet();return `<div class="card
 function gsheet(){
  const id=CFG().googleClientId,ok=!!(id&&!/^PEGA/i.test(id)&&window.CLOUD&&CLOUD.configured);
  showSheet(`<div class="ch">${GLOGO}<h2>Inicia sesión</h2></div>
- ${ok?`<p class="mu">Con tu cuenta de Google guardamos tu progreso, tu familia y sus historias. Las recuperas en cualquier celular.</p>${NATIVE?`<button class="btn w" onclick="nativeLogin()">Continuar con Google</button>`:`<div id="gbox" style="min-height:44px;display:flex;justify-content:center"></div>`}<p class="mu c" id="gst"></p>
+ ${ok?`${NATIVE?`<button class="btn w" onclick="nativeLogin()">Continuar con Google</button>`:`<div id="gbox" style="min-height:44px;display:flex;justify-content:center"></div>`}<p class="mu c" id="gst"></p>
  <div class="osep"><span>o</span></div>
  <div class="ig"><input id="lem" type="email" autocomplete="email" inputmode="email" placeholder="Correo electrónico" aria-label="Correo electrónico"><input id="lpw" type="password" autocomplete="current-password" placeholder="Contraseña" aria-label="Contraseña"></div>
  <button class="btn w" id="lgo" onclick="emailGo(LM)">Continuar</button>
@@ -1283,7 +1283,7 @@ const under13=()=>`<div class="wl" style="justify-content:center;text-align:cent
 
 function groupScr(){
  const back=`<button class="bk" onclick="S.gstep='pick';render()">${ic('back',18)} Atrás</button>`;let b='';
- if(S.gstep==='pick')b=`${S.petSet?`<button class="bk" onclick="nextScr()">${ic('back',18)} Volver</button>`:''}<h1>Hola, ${esc(S.me.name)}. ¿Con quién compartes?</h1><p class="mu">Una cápsula es un espacio privado para compartir. Máximo 3, una de cada tipo.</p>
+ if(S.gstep==='pick')b=`${S.petSet?`<button class="bk" onclick="nextScr()">${ic('back',18)} Volver</button>`:''}<h1>Hola, ${esc(S.me.name)}. ¿Con quién compartes?</h1>
   <button class="opc" onclick="S.gstep='create';render()"><span class="ti">${pi('amigos',32)}</span><span class="tx"><b>Crear una cápsula</b><span class="mu">Familia, pareja o amigos. Tú invitas con un enlace o QR.</span></span></button>
   <button class="opc" onclick="S.gstep='join';render()"><span class="ti">${ic('heart',24)}</span><span class="tx"><b>Unirme a una cápsula</b><span class="mu">Si alguien ya creó una, usa su código.</span></span></button>
   ${S.petSet||S.families.length?'':`<button class="lnk" onclick="soloGo()">Empezar solo con mi mascota</button>`}`;
@@ -1293,7 +1293,7 @@ function groupScr(){
   <input id="gname" class="in" maxlength="30" placeholder="${GT[S.gtype].ph}" value="${esc(S.gname)}" onkeydown="if(event.key==='Enter')mk()">
   <p class="err" id="err"></p>
   <button class="btn w" id="mkb" onclick="mk()">Crear cápsula</button>`;
- if(S.gstep==='created')b=`<h1>¡Listo, ${esc(S.group.name)}!</h1><p class="mu">Comparte el enlace o el código con quien quieras que se una.</p>
+ if(S.gstep==='created')b=`<h1>¡Listo, ${esc(S.group.name)}!</h1>
   <div class="code">${esc(S.group.code)}</div>
   <button class="btn w" onclick="shareInvite()">${pi('compartir',24)}Compartir invitación</button>
   <button class="btn s w" onclick="showQr()">${pi('qr',24)}Mostrar código QR</button>
@@ -1322,12 +1322,12 @@ async function jn(){const b=$('#jnb'),c=$('#gc').value.trim().toUpperCase();if(!
 function soloGo(){S.solo=true;S.group=null;if(window.CLOUD&&CLOUD.ready)CLOUD.switchFamily(null);nextScr()}
 function nextScr(){S.scr=S.petSet?'main':'pet';S.tab='home';render()}
 
-function petScr(){const k=S.pet.kind;return `<div class="ob pets"><h1>Conoce a tu mascota</h1><p class="mu">Elige con quién empiezas. ${esc(PETS[k].d)} crecerá contigo con cada historia.</p>
+function petScr(){const k=S.pet.kind;return `<div class="ob pets"><h1>Conoce a tu mascota</h1>
  <div class="pbig">${pet3('pet3dh',250)}</div>
  <div class="prow">${Object.entries(PETS).filter(([q])=>q!=='nube').map(([q,v])=>`<button class="pk ${k===q?'sel':''}" onclick="selPet('${q}')" aria-pressed="${k===q}" aria-label="${esc(v.d)}">${pet(q,56)}<b>${v.d}</b></button>`).join('')}</div>
  <label class="lb" for="pn">¿Cómo se llama?</label>
  <input id="pn" class="in" maxlength="14" value="${esc(S.pet.name)}" oninput="S.pet.name=this.value;S.pe=1">
- <p class="mu c">Te regalamos 150 Lumis para empezar.</p>
+ 
  <button class="btn w" onclick="startGame()">Empezar</button></div>`}
 function selPet(k){S.pet.kind=k;if(!S.pe)S.pet.name=PETS[k].n;render();setTimeout(()=>p3play('cheer'),450)}
 function startGame(){S.pet.name=S.pet.name.trim()||PETS[S.pet.kind].n;S.petSet=true;S.fpR=S.fpR||{};if(!S.fpR.gift&&!(S.total||0)&&!S.posts.length){S.fpR.gift=1;S.lm=(S.lm||0)+150;S.lmT=Date.now();try{save()}catch(e){}}S.scr='main';S.tab='home';render();if((S.total||0)>0||S.posts.length){toast('¡'+S.pet.name+' ya está contigo!');return}petHello()}
@@ -1415,7 +1415,7 @@ function actGo(id){const p=S.posts.find(x=>x.id===id);if(!p){toast('Ese recuerdo
  setTimeout(()=>postOpen(id),180)}
 function home(){
  const n=S.families.length,rc=recentHTML(2);
- return `${updCard()}<section class="card hw"><div style="max-width:210px"><h2>Guarda lo que vive tu familia</h2><p class="mu" style="margin:4px 0 10px">Cada historia que cuentan hace crecer a ${esc(S.pet.name)}.</p><button class="btn" onclick="go('mundo')">Ver a ${esc(S.pet.name)}</button></div><span class="hp"><span id="pet3dh" class="p3 p3h${P3.st==='fail'||P3.slow?' fb':''}"><span class="f2">${pet2d(S.pet.kind,104,S.wear,stg())}</span></span></span></section>
+ return `${updCard()}<section class="card hw"><div style="max-width:210px"><h2>Guarda lo que vive tu familia</h2><button class="btn" onclick="go('mundo')">Ver a ${esc(S.pet.name)}</button></div><span class="hp"><span id="pet3dh" class="p3 p3h${P3.st==='fail'||P3.slow?' fb':''}"><span class="f2">${pet2d(S.pet.kind,104,S.wear,stg())}</span></span></span></section>
  ${fpCard()}
  ${rc?`<div class="row sp"><h3>Lo nuevo</h3><button class="lnk" onclick="go('act')">Ver todo</button></div>${rc}`:''}
  ${dqCard()}
@@ -1428,7 +1428,7 @@ const qLine=(q,oc,tag)=>`<button class="qline" onclick="${oc}"><span>${ic('bulb'
 const goTrivF=id=>{spaceTo(id);go('triv')};
 function dqCard(){const f=S.families[0],done=S.qd===dayKey();
  if(!f)return qLine(ckQ(),'openCk()','Mi día · '+esc(S.pet.name)+' te pregunta');
- return qCard(qaToday(false,f),`goTrivF('${esc(f.id)}')`,'Pregunta de hoy · '+esc(f.name),f.type,done?'Ya respondiste · ver respuestas →':'Toca para responder →')}
+ return qCard(qaToday(false,f),`goTrivF('${esc(f.id)}')`,'Pregunta de hoy · '+esc(f.name),f.type,done?'✓ Respondida · ver →':'Responder →')}
 const FGOAL=10;
 function weekCount(){const t0=weekStart().getTime();return S.posts.filter(p=>p.ts>=t0&&TY[p.k]&&!isBlk(p.a)).length}
 function goalCheck(){if(!S.user||!S.families.length||!S.group)return;if(weekCount()>=FGOAL&&S.wkG!==wkKey()){S.wkG=wkKey();S.fg=(S.fg||0)+1;S.lm=(S.lm||0)+30;S.lmT=Date.now();save();checkUnl();toast('¡Meta semanal cumplida! +30 Lumis');burst(40);p3play('cheer');bubSay('¡Lo logramos en familia!');render()}}
@@ -1456,15 +1456,15 @@ let fpBusy=false;
 function fpClaim(L){if(fpBusy||!S.user)return;fpBusy=true;let g=0;S.fpR=S.fpR||{};L.forEach(x=>{if(x[3]&&x[6]&&!S.fpR[x[0]]){S.fpR[x[0]]=1;g+=x[6]}});
  if(g){S.lm=(S.lm||0)+g;S.lmT=Date.now();save();toast('+'+g+' Lumis por tu paso');burst(24);p3play('cheer')}fpBusy=false}
 function fpOff(){try{localStorage.setItem('capsula_fp','1')}catch(e){}render()}
-function dest(){showSheet(`<h2>¿Dónde lo guardas?</h2><p class="mu">Elige el lugar antes de escribir.</p>
+function dest(){showSheet(`<h2>¿Dónde lo guardas?</h2>
  <button class="opc" onclick="cl();spaceTo(null);chooser()"><span class="ti">${ic('world',24)}</span><span class="tx"><b>Mi mundo</b><span class="mu">Solo tú lo ves</span></span></button>
  ${S.families.map(f=>`<button class="opc" onclick="cl();spaceTo('${esc(f.id)}');chooser()"><span class="ti">${ic('caps',24)}</span><span class="tx"><b>${esc(f.name)}</b><span class="mu">Compartido · ${GT[GT[f.type]?f.type:'familia'].n}</span></span></button>`).join('')}`)}
 function badgesHTML(){const B=[['primera','Primera historia',S.total>0||S.posts.some(p=>p.a==='me')],['racha3','Racha de 3',S.streak>=3],['multi','Multiformato',S.types.size>=3],['pregunta','Pregunta del día',(S.qaN||0)>=1||!!S.perfect],['invitador','Invitador',!!S.inv],['libro','Libro listo',S.posts.length>=12]];
  return `<div class="card"><h3>Insignias</h3><div class="bd">${B.map(b=>`<div class="${b[2]?'':'lk'}">${pi(b[0],40)}${b[1]}</div>`).join('')}</div></div>`}
 function socCard(){const n=esc(S.pet.name),f0=S.families[0];
- if(!S.families.length)return `<section class="card soc"><div class="row" style="gap:12px;align-items:flex-start"><span class="socic">${ic('caps',26,1.8)}</span><div class="tx"><h3>${n} quiere conocer a tu gente</h3><p class="mu">Tu familia, tus amigos o tu pareja. Crea una cápsula y deja que ${n} los conozca.</p></div></div><button class="btn w" onclick="S.gname='';S.scr='group';S.gstep='create';render()">Crear mi cápsula</button><button class="btn s w" style="margin-top:8px" onclick="S.scr='group';S.gstep='join';render()">Unirme con un código</button></section>`;
- if((S.soc||0)<2)return `<section class="card soc"><div class="row" style="gap:12px;align-items:flex-start"><span class="socic">${pi('amigos',34)}</span><div class="tx"><h3>${n} quiere conocer a tu familia, amigos o pareja</h3><p class="mu">Invita a alguien a ${esc(f0.name)}. Ganas Lumis cuando entre.</p></div></div><button class="btn w" onclick="openCap('${esc(f0.id)}');S.sub='personas';render()">Invitar a alguien</button></section>`;
- return `<section class="card soc"><div class="row" style="gap:12px;align-items:center"><span class="socic">${ic('caps',26,1.8)}</span><div class="tx"><h3>${esc(f0.name)}</h3><p class="mu">Lo que cuentas ahí vale más: +50% de Lumis y XP.</p></div><button class="btn" onclick="openCap('${esc(f0.id)}');chooser()">Contar</button></div></section>`}
+ if(!S.families.length)return `<section class="card soc"><div class="row" style="gap:12px;align-items:flex-start"><span class="socic">${ic('caps',26,1.8)}</span><div class="tx"><h3>${n} quiere conocer a tu gente</h3></div></div><button class="btn w" onclick="S.gname='';S.scr='group';S.gstep='create';render()">Crear mi cápsula</button><button class="btn s w" style="margin-top:8px" onclick="S.scr='group';S.gstep='join';render()">Unirme con un código</button></section>`;
+ if((S.soc||0)<2)return `<section class="card soc"><div class="row" style="gap:12px;align-items:flex-start"><span class="socic">${pi('amigos',34)}</span><div class="tx"><h3>${n} quiere conocer a tu familia, amigos o pareja</h3></div></div><button class="btn w" onclick="openCap('${esc(f0.id)}');S.sub='personas';render()">Invitar a alguien</button></section>`;
+ return `<section class="card soc"><div class="row" style="gap:12px;align-items:center"><span class="socic">${ic('caps',26,1.8)}</span><div class="tx"><h3 style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(f0.name)}</h3><span class="bon">+50%</span></div><button class="btn" onclick="openCap('${esc(f0.id)}');chooser()">Contar</button></div></section>`}
 function mundo(){
  setTimeout(famReact,900);
  return `
@@ -1671,8 +1671,8 @@ function greet(away){if(asleep())return{t:'Zzz… (tócame para despertarme)',o:
  const nd=p.food<30?'Tengo hambre':p.clean<30?'Necesito un baño':p.fun<30?'¿Jugamos un rato?':'';if(nd)t+=(/[.!?¿\p{Extended_Pictographic}]$/u.test(t)?' ':'. ')+nd;return{t,o:null,q:null}}
 const bubHTML=()=>exAway()?`<div class="bub">${Date.now()>=S.pt.ex.end?'¡Volví! Mira mi postal':'Estoy de aventura, ¡vuelvo pronto!'}</div>`:`<div class="bub">${esc(S.bub.t)}</div>`;
 const qrHTML=()=>exAway()?'':`${S.bub.o?`<div class="qr">${S.bub.o.map((o,i)=>`<button onclick="reply(${i})">${esc(o[0])}</button>`).join('')}</div>`:''}`;
-const statsHTML=()=>{const p=S.pt,st=(n,v,c,col)=>`<div class="st"><span>${n}</span><div class="bar sm ${c?'low':''}"><i style="width:${Math.round(v)}%${col&&!c?';background:'+col:''}"></i></div></div>`;
- return `<div class="stw2">${st('Ánimo',p.love,p.love<30,'linear-gradient(90deg,#F2709C,#F0458A)')}${st('Panza',p.food,p.food<30,'linear-gradient(90deg,#F9B04A,#F58A2E)')}${st('Limpieza',p.clean,p.clean<30,'linear-gradient(90deg,#5CC8F5,#2FA3E8)')}${st('Diversión',p.fun,p.fun<30,'linear-gradient(90deg,#F6D14A,#EFB91F)')}${st('Energía',p.en,p.en<25,'linear-gradient(90deg,#9A82F0,#6F52E0)')}${st('Nivel',S.xp%100)}</div>`};
+const statsHTML=()=>{const p=S.pt,rg=(n,v,ic,col,low)=>{v=Math.max(0,Math.min(100,Math.round(v)));return `<div class="rg${low?' low':''}" role="img" aria-label="${n} ${v}%"><svg viewBox="0 0 36 36"><circle class="t" cx="18" cy="18" r="15.5"/><circle class="v" cx="18" cy="18" r="15.5" style="stroke:${low?'var(--bad)':col};stroke-dasharray:${(v*.9739).toFixed(1)} 97.4" transform="rotate(-90 18 18)"/></svg>${ic}</div>`},im=n=>`<img src="img/${n}.png" alt="" draggable="false">`;
+ return `<div class="rgs">${rg('Ánimo',p.love,'<b>💗</b>','#F0458A',p.love<30)}${rg('Panza',p.food,im('t-comer'),'#F58A2E',p.food<30)}${rg('Limpieza',p.clean,im('t-banar'),'#2FA3E8',p.clean<30)}${rg('Diversión',p.fun,im('t-jugar'),'#EFB91F',p.fun<30)}${rg('Energía',p.en,im('t-dormir'),'#6F52E0',p.en<25)}${rg('Nivel',S.xp%100,im('xp'),'#8B5CF6',false)}</div>`};
 let CTK=0;
 function cloudTrack(){const r=$('#room'),c=r&&r.querySelector('.cloud'),fl=r&&r.querySelector('.fl');if(!c||!fl){CTK=0;return}
  const R=r.getBoundingClientRect(),F=fl.getBoundingClientRect();
@@ -1692,7 +1692,7 @@ function heroHTML(){const away=(Date.now()-S.pt.t)/H;ptTick();if(!S.bub)S.bub=gr
   ${pswHTML()}
   <div class="stw" id="stw">${statsHTML()}</div>
   <div class="tray" id="tray">${trayHTML()}</div>
-  <div class="mu">${XI} XP del nivel: ${S.xp%100} de 100</div></section>`}
+</section>`}
 /* ---------- Expediciones: la mascota sale de viaje, vuelve con una postal y una pregunta ---------- */
 const EXPS=[{k:'playa',n:'Playa',e:'wave',h:1,c:4,x:4},{k:'bosque',n:'Bosque',e:'tree',h:4,c:10,x:10},{k:'montana',n:'Montaña',e:'mount',h:8,c:25,x:25}];
 const EXPOST={playa:['Que las olas te traigan buenos recuerdos.','Hoy el mar me habló de ti.','Los mejores días son los que se comparten.','Respira hondo: lo bonito llega con calma.','Que nunca falte alguien con quien ver el atardecer.','Guarda este día como una concha: pequeño y para siempre.'],bosque:['En el bosque aprendí que crecer toma tiempo.','Cada hoja guarda una historia; cuéntame la tuya.','Que tu casa siempre huela a recuerdos bonitos.','Hay caminos que se hacen mejor en compañía.','Lo simple también es hermoso.','Que no te falten abrazos ni buena sombra.'],montana:['Desde aquí arriba todo se ve pequeño, menos tus recuerdos.','Subir cuesta, pero la vista siempre vale la pena.','Eres más fuerte de lo que imaginas.','Cuenta tus historias: son tu mejor cima.','Que cada paso te acerque a quien quieres.','Hoy puede ser un gran día.']};
@@ -1709,7 +1709,7 @@ const exLeft=()=>{const e=S.pt.ex;return e?Math.max(0,e.end-Date.now()):0};
 function exOpen(){guideTip('exp');ptTick();const p=S.pt;
  if(asleep()){bubSay('Zzz… ahora no, estoy durmiendo');return}
  const ok=p.en>=40&&p.food>=35;
- showSheet(`<h2>Expedición</h2><p class="mu">${esc(S.pet.name)} sale de aventura y vuelve con una postal y una pregunta. Mientras esté fuera no podrás cuidarla, y cuanto más dure, mejor la recompensa. Expediciones hechas: <b>${p.exn||0}</b>.</p>
+ showSheet(`<h2>Expedición</h2><p class="mu">${esc(S.pet.name)} sale de aventura y vuelve con una postal. Más tiempo, mejor premio.</p>
  ${ok?'':`<p class="mu"><b>${esc(S.pet.name)} necesita comer y descansar un poco antes de salir.</b></p>`}
  ${EXPS.map(x=>`<button class="btn w" ${ok?'':'disabled'} onclick="exGo('${x.k}')" style="margin-bottom:8px">${pi(x.k,24)} ${x.n} · ${x.h} h · hasta +${x.c} Lumis</button>`).join('')}`)}
 function exGo(k){const x=EXPS.find(a=>a.k===k);if(!x||exAway())return;ptTick();const p=S.pt;if(p.en<40||p.food<35)return;
@@ -1764,7 +1764,7 @@ const SC={acc:0,pet:0,last:0,drag:0,bt:0,hint:0};
 const TIM=k=>`<img class="ti2" src="img/t-${k}.png" alt="">`;
 const TOOLS=[['food',TIM('comer'),'Comer'],['bath',TIM('banar'),'Bañar'],['sleep',TIM('dormir'),'Dormir'],['play',TIM('jugar'),'Jugar']];
 function trayHTML(){const n=esc(S.pet.name),sl=asleep();
- if(exAway()){const e=S.pt.ex,x=EXPS.find(a=>a.k===e.k);return Date.now()>=e.end?`<div class="tw"><span class="mu">¡${n} volvió de ${x.n} con una postal!</span><button class="btn s w" onclick="exPost()">${ic('mail',18)} Ver postal</button></div>`:`<div class="tw"><span class="mu" id="exl">${n} está de expedición en ${x.n} ${x.e} · vuelve en ${fmtWait(exLeft())}</span><span class="mu c">Mientras esté fuera no puedes cuidarla Expediciones hechas: <b>${S.pt.exn||0}</b></span></div>`}
+ if(exAway()){const e=S.pt.ex,x=EXPS.find(a=>a.k===e.k);return Date.now()>=e.end?`<div class="tw"><span class="mu">¡${n} volvió de ${x.n} con una postal!</span><button class="btn s w" onclick="exPost()">${ic('mail',18)} Ver postal</button></div>`:`<div class="tw"><span class="mu" id="exl">${n} está de expedición en ${x.n} ${x.e} · vuelve en ${fmtWait(exLeft())}</span></div>`}
  if(sl)return `<div class="tw"><span class="mu" id="slt">${n} está durmiendo${S.pt.rest>Date.now()?` · despierta en unos ${sleepMin()} min`:''}</span><button class="btn s w" onclick="wake()">Encender la luz</button></div>`;
  if(S.tool==='food')return `<div class="tw"><span class="mu">Hoy ${n} tiene antojo de <b>${crave().n.toLowerCase()}</b> ${crave().e}. Arrástrala hasta su boca (o tócala)</span><button class="lnk" onclick="guideTip('food',1)" aria-label="Ayuda">?</button><button class="btn s" onclick="toolSet(null)">Listo</button></div>`;
  if(S.tool==='bath')return !S.tubIn?`<div class="tw"><span class="mu">Arrastra a ${n} hacia la tina y suéltala: ¡chapuzón!</span><button class="lnk" onclick="guideTip('bath',1)" aria-label="Ayuda">?</button><button class="btn s" onclick="toolSet(null)">Listo</button></div>`:`<div class="tw"><span class="mu">Frota a ${n} con la esponja (tu dedo) hasta llenar la barra</span><div class="bar"><i id="scb" style="width:${Math.round(S.pt.clean)}%"></i></div><button class="lnk" onclick="guideTip('bath',1)" aria-label="Ayuda">?</button><button class="btn s" onclick="toolSet(null)">Listo</button></div>`;
@@ -1942,7 +1942,7 @@ function petIdle(force){if(S.scr!=='main'||S.tab!=='mundo'||document.hidden||$('
 function moodCard(){const m=S.pt.moods||[];if(!m.length)return'';const E=['','😢','😕','🙂','😄'],L='DLMXJVS';
  return `<section class="card"><h3>Tu ánimo esta semana</h3><div class="days">${Array.from({length:7},(_,i)=>{const dt=new Date(Date.now()-(6-i)*864e5),e=m.find(x=>x.d===dt.toDateString());return `<span style="${e?'font-size:20px;background:var(--soft2)':''}">${e?E[e.v]:L[dt.getDay()]}</span>`}).join('')}</div><p class="mu">${esc(S.pet.name)} lo recuerda cada vez que le cuentas cómo te fue.</p></section>`}
 
-function helpCard(){if(!S.group||Object.keys(S.members).length>1)return'';return `<div class="card"><h3>¿Aún no se une nadie?</h3><p class="mu">Puedes empezar sin ellos. Tu mundo funciona solo, y todo se comparte cuando entren.</p><ul class="mu"><li>Invítalos con un mensaje listo para enviar.</li><li>Entrevístalos y publica la historia por ellos: al contar, escribe quién la cuenta.</li></ul></div>`}
+function helpCard(){if(!S.group||Object.keys(S.members).length>1)return'';return `<div class="card"><h3>¿Aún no se une nadie?</h3><ul class="mu"><li>Invítalos con un mensaje listo para enviar.</li><li>Entrevístalos y publica la historia por ellos: al contar, escribe quién la cuenta.</li></ul></div>`}
 
 /* ---------- Mi día: la mascota te pregunta cómo te fue ---------- */
 const QD_D=["¿Cómo estuvo tu día en una sola palabra?", "¿Qué fue lo mejor de hoy?", "¿Qué te hizo sonreír hoy?", "¿Qué fue lo más difícil de hoy?", "¿De qué estás agradecido hoy?", "¿Con quién hablaste hoy que te hizo bien?", "¿Qué aprendiste hoy?", "¿Qué comiste hoy que disfrutaste?", "¿Cómo te sientes en este momento y por qué?", "¿Qué te preocupó hoy?", "¿Qué harías distinto si repitieras hoy?", "¿Qué cosa pequeña te alegró el día?", "¿Qué canción te acompañó hoy?", "¿Qué te gustaría recordar de hoy dentro de un año?", "¿Qué te dio energía hoy?", "¿Qué te cansó hoy?", "¿Qué logro, grande o pequeño, tuviste hoy?", "¿Qué le dirías a tu yo de esta mañana?", "¿Qué te hizo reír hoy?", "¿Qué te gustaría que mañana fuera diferente?", "¿A quién extrañaste hoy?", "¿Qué viste hoy que te llamó la atención?", "¿Qué hiciste hoy solo para ti?", "¿Qué te dio calma hoy?", "¿Cómo cuidaste de ti hoy?", "¿Qué conversación de hoy no quieres olvidar?", "¿Qué te gustaría empezar mañana?", "¿Qué te sorprendió hoy?", "¿Qué plan tienes para mañana que te emocione?", "¿Qué le agradecerías a alguien de hoy?", "¿Cómo estuvo tu ánimo de la mañana a la noche?", "¿Qué dejaste pendiente hoy y cómo te sientes con eso?", "¿Qué momento de hoy repetirías?", "¿Qué olor, sabor o sonido marcó tu día?", "¿Qué te enseñó hoy una persona cercana?", "¿Qué te hizo sentir orgulloso hoy?", "¿Qué te quitó tiempo hoy que no valía la pena?", "¿Qué quieres soltar antes de dormir?", "¿Qué te hizo sentir acompañado hoy?", "Cuéntame algo de tu día que nadie sabe."];
@@ -2054,8 +2054,8 @@ const bookPosts=()=>S.posts.filter(p=>TY[p.k]&&!isBlk(p.a)).slice().sort((a,b)=>
 const fdate=ts=>ts?new Date(ts).toLocaleDateString('es-CO',{day:'numeric',month:'long',year:'numeric'}):'';
 function bookOpen(){const L=bookPosts();if(L.length<12){toast('Aún faltan '+(12-L.length)+' historias para armar el libro.');return}S.bkL=L;S.bk=0;bookPage()}
 function bookPage(){const L=S.bkL||[],i=S.bk,T=L.length+2;let h;
- if(i===0)h=`<div class="bkc"><span class="bk2">${ic('book',56)}</span><h2>${esc(libName())}</h2><p class="mu">${L.length} historias${L[0]?' · desde '+fdate(L[0].ts):''}</p><p class="mu">Pasa las páginas para leerlo.</p></div>`;
- else if(i===T-1)h=`<div class="bkc"><span class="bk2">${ic('star',56)}</span><h2>Fin… por ahora</h2><p class="mu">Cada historia nueva se suma a este libro.</p><button class="btn" onclick="bookShare()">Compartir el libro</button></div>`;
+ if(i===0)h=`<div class="bkc"><span class="bk2">${ic('book',56)}</span><h2>${esc(libName())}</h2><p class="mu">${L.length} historias${L[0]?' · desde '+fdate(L[0].ts):''}</p></div>`;
+ else if(i===T-1)h=`<div class="bkc"><span class="bk2">${ic('star',56)}</span><h2>Fin… por ahora</h2><button class="btn" onclick="bookShare()">Compartir el libro</button></div>`;
  else{const p=L[i-1];h=`<span class="tag">${ic(TY[p.k].i,14)}${TY[p.k].l}</span><h3>${esc(p.t)}</h3><p class="mu">${esc(who(p.a,p))}${p.by?' · contada por '+esc(p.by):''} · ${fdate(p.ts)}</p>${postBody(p)}`}
  showSheet(`<div class="bkr" aria-live="polite">${h}</div><div class="bkn"><button class="btn s" ${i?'':'disabled'} onclick="bookGo(-1)">Anterior</button><span class="mu">${i+1} de ${T}</span><button class="btn" ${i<T-1?'':'disabled'} onclick="bookGo(1)">Siguiente</button></div>`)}
 
@@ -2096,7 +2096,7 @@ async function lockSet(on){const B=NP('NativeBiometric');if(!B){render();return}
   await B.verifyIdentity({reason:on?'Activar el bloqueo':'Quitar el bloqueo',title:'Mi diario',subtitle:'Confirma que eres tú',useFallback:true});
   try{if(on)localStorage.setItem('capsula_lock','1');else localStorage.removeItem('capsula_lock')}catch(e){}dUn=true;toast(on?'Mi diario ahora está protegido':'Bloqueo quitado');buzz('ok')}
  catch(e){toast('No se cambió el bloqueo')}render()}
-const lockCard=()=>!NATIVE||!NP('NativeBiometric')?'':`<div class="card"><h3 class="h3i">${pi('huella',28)}Bloqueo de Mi diario</h3><label class="chk"><input type="checkbox" ${lockOn()?'checked':''} onchange="lockSet(this.checked)"> Pedir huella, rostro o PIN para abrir Mi diario</label><p class="mu">Usa el bloqueo que ya tienes en tu celular.</p></div>`;
+const lockCard=()=>!NATIVE||!NP('NativeBiometric')?'':`<div class="card"><h3 class="h3i">${pi('huella',28)}Bloqueo de Mi diario</h3><label class="chk"><input type="checkbox" ${lockOn()?'checked':''} onchange="lockSet(this.checked)"> Pedir huella, rostro o PIN para abrir Mi diario</label></div>`;
 document.addEventListener('visibilitychange',()=>{if(document.hidden){hideAt=Date.now();return}if(hideAt&&Date.now()-hideAt>30000&&lockOn()){dUn=false;if(S.scr==='main'&&S.tab==='arc'&&!S.group)render()}});
 function arcList(kind){
  const all=S.posts.filter(p=>TY[p.k]&&!isBlk(p.a)),L=kind==='fav'?all.filter(p=>isFav(p.id)):kind?all.filter(p=>p.k===kind):all;
@@ -2172,7 +2172,7 @@ function qrSvg(text,px){
 }
 
 function showQr(){let svg='';try{svg=qrSvg(inviteLink(),248)}catch(e){toast('No pudimos crear el QR. Comparte el enlace o el código.');return}
- showSheet(`<h2>Invita en persona</h2><p class="mu">Pídele a quien tengas al lado que abra la cámara de su celular y apunte aquí. Se une a “${esc(S.group.name)}” al instante.</p><div class="qrb">${svg}</div><p class="mu c">O dile el código: <b>${esc(S.group.code)}</b></p><button class="btn s w" onclick="cl()">Cerrar</button>`);S.inv=1;save()}
+ showSheet(`<h2>Invita en persona</h2><div class="qrb">${svg}</div><p class="mu c">O dile el código: <b>${esc(S.group.code)}</b></p><button class="btn s w" onclick="cl()">Cerrar</button>`);S.inv=1;save()}
 const baseUrl=()=>/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&location.port===''||(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())?'https://conandres.github.io/Capsula/':location.origin+location.pathname.replace(/index\.html$/,'');
 const inviteLink=()=>baseUrl()+'?codigo='+S.group.code+(S.user?'&de='+encodeURIComponent(S.user.uid):'');
 const appLink=()=>baseUrl()+'?ref='+encodeURIComponent(S.user.uid);
@@ -2250,11 +2250,11 @@ function perfil(){
  <div class="card"><h3 class="h3i" id="thl">${pi('tema',28)}Apariencia</h3>
  <div class="th" role="radiogroup" aria-labelledby="thl">${THEMES.map(t=>`<button class="thb ${S.theme===t.id?'on':''}" role="radio" aria-checked="${S.theme===t.id}" onclick="setTheme('${t.id}')"><span class="sw" style="background:${t.bg}"><i style="background:${t.pr}"></i></span>${t.n}</button>`).join('')}</div></div>
  <div class="card"><h3 class="h3i">${pi('candado',28)}Privacidad</h3><label class="chk"><input type="checkbox" ${S.showSeen!==false?'checked':''} onchange="setSeen(this.checked)"> Mostrar cuando estoy activo</label>
- <p class="mu">Si lo apagas, los demás no verán "en línea" ni tu última vez.</p></div>
- <div class="card"><h3 class="h3i">${pi('mascota',28)}Mi mascota</h3><div class="pfp">${pet(S.pet.kind,52)}<input id="pfm" class="in" aria-label="Nombre de tu mascota" maxlength="14" value="${esc(S.pet.name)}" onchange="setPetName(this.value)"></div><p class="mu">Vive en Mi mundo. No aparece dentro de las cápsulas.</p></div>
+ </div>
+ <div class="card"><h3 class="h3i">${pi('mascota',28)}Mi mascota</h3><div class="pfp">${pet(S.pet.kind,52)}<input id="pfm" class="in" aria-label="Nombre de tu mascota" maxlength="14" value="${esc(S.pet.name)}" onchange="setPetName(this.value)"></div></div>
  <div class="card"><h3 class="h3i">${pi('libro',28)}Mis datos</h3><p id="sy" class="sy mu${syncOff()||SYNC.pend>0?' w':''}"><i></i><span>${syncTxt()}</span></p>
  <button class="btn s w" onclick="exportMem()">Descargar mis recuerdos</button>
- <p class="mu">Un archivo con todas tus historias (fotos, voz, cartas y recetas) para guardarlo donde quieras.</p></div>
+ </div>
  <div class="card"><h3 class="h3i">${pi('ajustes',28)}Cuenta y privacidad</h3>
  <p class="mu"><a href="${LEGAL_URL}terminos.html" target="_blank" rel="noopener">Términos y condiciones</a> · <a href="${LEGAL_URL}privacidad.html" target="_blank" rel="noopener">Privacidad y datos</a> · <a href="${LEGAL_URL}eliminar-cuenta.html" target="_blank" rel="noopener">Eliminar cuenta</a></p>
  ${ADS.real()&&adult()?'<button class="btn s w" onclick="ADS.privacy()">Opciones de privacidad de anuncios</button>':''}
@@ -2271,7 +2271,7 @@ function perfil(){
  <p class="mu c" onclick="admTap()" style="user-select:none;padding:8px">Cápsula · versión 21</p>`}
 let admN=0;
 const admCard=()=>S.adm?admPlus()+admCard0():'';
-const admCard0=()=>S.adm?`<div class="card"><h3>Panel de administrador</h3><div id="adm" class="mu">Cargando…</div><p class="mu">Se cuenta desde que cada persona abre la versión nueva. Solo tú puedes ver esto.</p><h3>Reportes</h3><div id="admr" class="mu">Cargando…</div><button class="btn s w" onclick="admLoad()">Actualizar</button><h3>Modo prueba</h3><p class="mu">Solo para ti, para probar la tienda y las prendas.</p><div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn s" onclick="admLumis()">+500 Lumis</button><button class="btn s" onclick="admPrendas()">Desbloquear prendas</button></div></div>${(setTimeout(admLoad,80),'')}`:'';
+const admCard0=()=>S.adm?`<div class="card"><h3>Panel de administrador</h3><div id="adm" class="mu">Cargando…</div><h3>Reportes</h3><div id="admr" class="mu">Cargando…</div><button class="btn s w" onclick="admLoad()">Actualizar</button><h3>Modo prueba</h3><div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn s" onclick="admLumis()">+500 Lumis</button><button class="btn s" onclick="admPrendas()">Desbloquear prendas</button></div></div>${(setTimeout(admLoad,80),'')}`:'';
 function admLumis(){if(!S.adm)return;S.lm=(S.lm||0)+500;S.lmT=Date.now();save();toast('+500 Lumis (modo prueba)');render()}
 function admPrendas(){if(!S.adm)return;ACCS.forEach(a=>{if(!S.unl.includes(a.id))S.unl.push(a.id)});save();toast('Prendas desbloqueadas. Míralas en el armario');render()}
 function admTap(){if(++admN<7)return;admN=0;admTry()}
@@ -2322,8 +2322,8 @@ function personas(){
   <button class="btn w" onclick="shareInvite()">${pi('compartir',24)}Compartir invitación</button>
   <button class="btn s w" onclick="showQr()">${pi('qr',24)}Invitar en persona (QR)</button>
   ${S.group.ownerUid===me?'<button class="btn s w" onclick="renewAsk()">Renovar código</button>':''}
-  <p class="mu">Ganas 15 Lumis por cada persona que se una con tu invitación.</p></div>
- ${S.group.ownerUid===me?`<div class="card"><h3>Portada de la cápsula</h3><p class="mu">Una foto que verán todas las personas de la cápsula.</p><button class="btn s w" onclick="coverPick()">${ic('image',18)} ${S.group.cover?'Cambiar portada':'Poner portada'}</button>${S.group.cover?`<button class="btn s w" onclick="coverSet('')">Quitar portada</button>`:''}</div>`:''}
+  </div>
+ ${S.group.ownerUid===me?`<div class="card"><h3>Portada de la cápsula</h3><button class="btn s w" onclick="coverPick()">${ic('image',18)} ${S.group.cover?'Cambiar portada':'Poner portada'}</button>${S.group.cover?`<button class="btn s w" onclick="coverSet('')">Quitar portada</button>`:''}</div>`:''}
  ${helpCard()}
  <button class="btn s w" onclick="S.scr='group';S.gstep='pick';render()">Crear o unirme a otra cápsula</button>
  ${S.group.ownerUid!==me||Object.keys(S.members).length===1?`<button class="btn s w" onclick="leave()">${Object.keys(S.members).length===1?'Eliminar esta cápsula':'Salir de esta cápsula'}</button>`:'<p class="mu">Eres la persona dueña. Para salir, toca el nombre de alguien y pásale la cápsula.</p>'}`}
@@ -2336,9 +2336,9 @@ async function coverSet(u){const g=S.group;if(!g||g.ownerUid!==S.user.uid)return
 function caps(){
  const L=S.families;
  return `<div class="spch"><h2>Mis cápsulas</h2><span class="tag spc shr">${ic('users',14)}Compartido</span></div>
- <p class="mu">Tus espacios compartidos con las personas que quieres. Lo que escribes en Mi diario no se mezcla con ellos.</p>
- ${L.length?L.map(f=>{const t=GT[f.type]?f.type:'familia';return `<button class="cpc" onclick="openCap('${esc(f.id)}')"><span class="cvs amb-${t}"${f.cover?` style="background-image:url('${okCover(f.cover)}');background-size:cover;background-position:center"`:''}>${f.cover?'':esc(String(f.name||'?').trim().charAt(0).toUpperCase())}</span><span class="tx"><b>${esc(f.name)}</b><span class="mu">${GT[t].n}</span></span>${ic('back',18).replace('class="ic"','class="ic" style="transform:rotate(180deg)"')}</button>`}).join(''):`<div class="card c">${ic('caps',48)}<h3>Aún no tienes cápsulas</h3><p class="mu">Crea una con quien quieras o únete con un código.</p></div>`}
- ${S.families.length>=CAPMAX?'<p class="mu c">Tienes tus 3 cápsulas: familia, pareja y amigos.</p>':`<button class="btn w" onclick="S.gname='';S.scr='group';S.gstep='create';render()">${ic('plus',18)} Crear una cápsula</button>
+ 
+ ${L.length?L.map(f=>{const t=GT[f.type]?f.type:'familia';return `<button class="cpc" onclick="openCap('${esc(f.id)}')"><span class="cvs amb-${t}"${f.cover?` style="background-image:url('${okCover(f.cover)}');background-size:cover;background-position:center"`:''}>${f.cover?'':esc(String(f.name||'?').trim().charAt(0).toUpperCase())}</span><span class="tx"><b>${esc(f.name)}</b><span class="mu">${GT[t].n}</span></span>${ic('back',18).replace('class="ic"','class="ic" style="transform:rotate(180deg)"')}</button>`}).join(''):`<div class="card c">${ic('caps',48)}<h3>Aún no tienes cápsulas</h3></div>`}
+ ${S.families.length>=CAPMAX?'':`<button class="btn w" onclick="S.gname='';S.scr='group';S.gstep='create';render()">${ic('plus',18)} Crear una cápsula</button>
  <button class="btn s w" onclick="S.scr='group';S.gstep='join';render()">Unirme con código o enlace</button>`}
 `}
 const mgCard=()=>`<section class="card"><div class="mgcs"><h3>Juegos de memoria y reflejos</h3>
@@ -2347,7 +2347,7 @@ const mgCard=()=>`<section class="card"><div class="mgcs"><h3>Juegos de memoria 
  <div class="mrow">${pi('torres',44)}<div class="tx"><b>Torres</b><span class="mu">Ordena los bloques como el objetivo</span></div><button class="btn" onclick="twStart()">Jugar</button></div>
 </div></section>`;
 function capHome(){
- return `${famCard()}${wrapCard()}${memCard()}${qCard(qaToday(),"go('triv')",'Pregunta de hoy',S.group&&S.group.type,S.qd===dayKey()?'Ya respondiste · ver respuestas →':'Toca para responder →')}
+ return `${famCard()}${wrapCard()}${memCard()}${qCard(qaToday(),"go('triv')",'Pregunta de hoy',S.group&&S.group.type,S.qd===dayKey()?'✓ Respondida · ver →':'Responder →')}
  <div class="duo"><button class="tile2" onclick="chooser()">${pi('primera',40)}<b>Escribir aquí</b><span class="mu">Se guarda en ${esc(S.group.name)}</span></button><button class="tile2" onclick="S.sub='recuerdos';soft()">${pi('libro',40)}<b>Recuerdos</b><span class="mu">${S.posts.length} ${S.posts.length===1?'historia':'historias'}</span></button></div>
  <div class="duo"><button class="tile2" style="grid-column:1/-1" onclick="S.sub='cartas';soft()">${pi('capsulas',40)}<b>Cartas</b><span class="mu">${S.posts.filter(p=>p.k==='carta').length} escritas</span></button></div>
  ${bookCard(S.posts.length)}
@@ -2411,7 +2411,7 @@ function backTop(){
  return false}
 try{history.replaceState({c:0},'');history.pushState({c:1},'');
  window.addEventListener('popstate',()=>{if(backTop())history.pushState({c:1},'');else if(history.state&&history.state.c===0){/* sale de la app */history.back()}})}catch(e){}
-const BUILD=166;
+const BUILD=167;
 async function updChk(){if(!NATIVE)return;try{if(sessionStorage.getItem('capsula_updx'))return}catch(e){}
  try{const r=await fetch((CFG().webUrl||'https://conandres.github.io/Capsula/')+'latest.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j&&+j.build>BUILD){S.upd=+j.build;soft()}}catch(e){}}
 const updCard=()=>S.upd?`<section class="card upd"><div class="row sp"><span class="tx"><b>Hay una versión nueva de Cápsula</b><span class="mu">Actualízala desde la tienda para tener las últimas mejoras.</span></span><button class="btn s" onclick="updX()">Entendido</button></div></section>`:'';
@@ -2451,11 +2451,11 @@ function amigos(){
  </section>
  ${req.length?`<section class="card"><b>Invitaciones</b>${req.map(f=>`<div class="frr">${frAv(f.o)}<span class="tx"><b>${esc(frName(f.o))}</b><span class="mu">quiere ser tu amigo</span></span><button class="btn" onclick="frAccept('${f.id}')">Aceptar</button><button class="btn s" onclick="frDecline('${f.id}')" aria-label="Rechazar">${ic('x',18)}</button></div>`).join('')}</section>`:''}
  <section class="card"><b>Tus amigos${ok.length?' · '+ok.length:''}</b>
-  ${ok.length?ok.map(f=>`<button class="frr frl" onclick="chatOpen('${f.id}')">${frAv(f.o)}<span class="tx"><b>${esc(frName(f.o))}</b><span class="mu ${frUnread(f)?'un':''}">${f.lm?(f.lb===me?'Tú: ':'')+esc(f.lm):'Dile hola'}</span></span><span class="ft">${frAgo(f.la)}${frUnread(f)?'<i class="udot"></i>':''}</span></button>`).join(''):`<p class="mu" style="margin-top:6px">Aún no tienes amigos agregados. Comparte tu enlace o pega el código de alguien arriba.</p>`}
+  ${ok.length?ok.map(f=>`<button class="frr frl" onclick="chatOpen('${f.id}')">${frAv(f.o)}<span class="tx"><b>${esc(frName(f.o))}</b><span class="mu ${frUnread(f)?'un':''}">${f.lm?(f.lb===me?'Tú: ':'')+esc(f.lm):'Dile hola'}</span></span><span class="ft">${frAgo(f.la)}${frUnread(f)?'<i class="udot"></i>':''}</span></button>`).join(''):`<p class="mu" style="margin-top:6px">Aún no tienes amigos.</p>`}
  </section>
  ${snt.length?`<section class="card"><b>Enviadas</b>${snt.map(f=>`<div class="frr">${frAv(f.o)}<span class="tx"><b>${esc(frName(f.o))}</b><span class="mu">Esperando respuesta</span></span><button class="btn s" onclick="frDecline('${f.id}')">Cancelar</button></div>`).join('')}</section>`:''}
  ${blk.length?`<section class="card"><b>Bloqueados</b>${blk.map(f=>`<div class="frr">${frAv(f.o)}<span class="tx"><b>${esc(frName(f.o))}</b></span><button class="btn s" onclick="frDecline('${f.id}')">Desbloquear</button></div>`).join('')}</section>`:''}`}
-async function frFind(){const v=($('#fq')||{}).value||S.fq,r=$('#fres');if(!r||!frOk())return;S.fq=v;if(!/[A-Za-z0-9]{8}/.test(v)){r.innerHTML='<p class="mu" style="margin-top:8px">Escribe el código de 8 letras o pega el enlace.</p>';return}
+async function frFind(){const v=($('#fq')||{}).value||S.fq,r=$('#fres');if(!r||!frOk())return;S.fq=v;if(!/[A-Za-z0-9]{8}/.test(v)){r.innerHTML='';return}
  r.innerHTML='<p class="mu" style="margin-top:8px">Buscando…</p>';
  try{const p=await CLOUD.fr.find(v);if(!$('#fres'))return;const r2=$('#fres');
   if(!p){r2.innerHTML='<p class="mu" style="margin-top:8px">No encontramos ese código. Revísalo e intenta otra vez.</p>';return}
@@ -2532,7 +2532,7 @@ const SFX={tap:c=>[[1400,0,.035,'sine',.018]],
 const P3SFX={hello:'hello',cheer:'cheer',bow:'ok',boing:'splash',eat:'munch',shake:'wobble',shiver:'shiver',yawn:'yawn'};
 function sfx(n){if(!SND.on||!SFX[n])return;const now=performance.now();if(SND.t[n]&&now-SND.t[n]<70)return;SND.t[n]=now;const c=sndCtx();if(!c)return;try{const t=c.currentTime+.01;SFX[n](c).forEach(([f,o,d,ty,v,f2])=>tone(c,f,t+o,d,ty,v,f2))}catch(e){}}
 function sndToggle(on){SND.on=!!on;try{localStorage.setItem('capsula_snd',on?'1':'0')}catch(e){}if(on)sfx('ok');}
-const sndCard=()=>`<div class="card"><h3 class="h3i">${pi('notificaciones',28)}Sonidos</h3><label class="chk"><input type="checkbox" ${SND.on?'checked':''} onchange="sndToggle(this.checked)"><span>Sonidos de la app</span></label><p class="mu">Pequeños sonidos al tocar, ganar Lumis, subir de nivel y recibir mensajes.</p></div>`;
+const sndCard=()=>`<div class="card"><h3 class="h3i">${pi('juegos',28)}Sonidos</h3><label class="chk"><input type="checkbox" ${SND.on?'checked':''} onchange="sndToggle(this.checked)"><span>Sonidos de la app</span></label></div>`;
 const buzz=n=>{try{sfx(n==='ok'?'ok':n==='warn'?'warn':n==='big'?'big':n==='tap'?'tap':'tap');const H=NATIVE&&NP('Haptics');
  if(H){if(n==='ok')H.notification({type:'SUCCESS'});else if(n==='warn')H.notification({type:'WARNING'});else if(n==='big')H.impact({style:'HEAVY'});else if(Array.isArray(n))H.notification({type:'SUCCESS'});else H.impact({style:(+n||0)>20?'MEDIUM':'LIGHT'});return}
  navigator.vibrate&&navigator.vibrate(n==='ok'?[20,40,60]:n==='warn'?[60,40,60]:n==='big'?[40,60,40]:n==='tap'?12:n)}catch(e){}};
@@ -2559,7 +2559,7 @@ function cl(){S.rdm=0;clearInterval(C.tm);if(C.rec&&C.rec.state!=='inactive'){C.
 $('#sh').addEventListener('click',e=>{if(e.target.id==='sh'&&!$('.bz'))cl()});
 const toDef=()=>S.group?({familia:'Toda la familia',pareja:'Mi pareja',amigos:'Mis amigos'})[gtype()]:'Mi yo del futuro';
 function chooser(p){S.prompt=p||null;
- showSheet(`<h2>${p?'Responder la pregunta':'¿Cómo quieres contarlo?'}</h2><div class="dst">${spaceTag()}<span class="mu">${S.group?'en '+esc(S.group.name):'en Mi diario'}</span></div>${p?`<p class="q">${esc(p)}</p>`:'<p class="mu">Elige la forma que más te guste.</p>'}
+ showSheet(`<h2>${p?'Responder la pregunta':'¿Cómo quieres contarlo?'}</h2><div class="dst">${spaceTag()}<span class="mu">${S.group?'en '+esc(S.group.name):'en Mi diario'}</span></div>${p?`<p class="q">${esc(p)}</p>`:''}
  <div class="tg">${Object.entries(TY).map(([k,v])=>`<button class="tile" onclick="compose('${k}')"><span class="ti">${ic(v.i,24)}</span><b>${v.l}</b><span class="mu">${v.h}</span></button>`).join('')}</div>`)}
 function compose(k){
  if(k==='video'){showSheet(`<div class="ch"><span class="ti">${ic('video',22)}</span><h2>Videos muy pronto</h2></div><p class="mu">Estamos preparando el almacenamiento en la nube para los videos de tu familia. Mientras tanto, cuenta tu historia con foto, voz, carta, dibujo o receta.</p><button class="btn w" onclick="chooser()">Elegir otra forma</button>`);return}
