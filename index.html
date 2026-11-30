@@ -163,7 +163,20 @@ button.frl{background:none;border:0;padding:0;font:inherit;color:inherit;cursor:
 .mb.new{animation:mbin .28s cubic-bezier(.2,1.3,.4,1)}@keyframes mbin{from{transform:translateY(10px) scale(.94);opacity:0}to{transform:none;opacity:1}}
 .cin{display:flex;gap:8px;padding:10px 12px max(12px,env(safe-area-inset-bottom,0px));border-top:1px solid var(--line,#0001);background:var(--top-bg,var(--bg))}.cin .in{flex:1;min-width:0;border-radius:22px}.cin .btn{width:48px;padding:0;display:grid;place-items:center;border-radius:50%}
 @media (prefers-reduced-motion:reduce){.chat,.chat.out,.mb.new{animation:none}}
-.bon{display:inline-block;margin-top:4px;padding:2px 9px;border-radius:99px;background:linear-gradient(135deg,#FFD66B,#FF9F43);color:#5a2d00;font-weight:800;font-size:12px}.soc .tx{min-width:0;flex:1}.rgs{display:flex;justify-content:space-between;gap:6px;width:100%;margin-top:6px}.rg{position:relative;width:15.5%;max-width:58px;aspect-ratio:1}.rg svg{width:100%;height:100%;display:block}.rg .t{fill:none;stroke:var(--soft2);stroke-width:3.4}.rg .v{fill:none;stroke-width:3.4;stroke-linecap:round;transition:stroke-dasharray .8s cubic-bezier(.2,.8,.2,1)}.rg img{position:absolute;inset:24%;width:52%;height:52%;object-fit:contain}.rg b{position:absolute;inset:0;display:grid;place-items:center;font-size:17px}.rg.low{animation:rgp 1.4s ease-in-out infinite}@keyframes rgp{50%{transform:scale(1.08)}}</style><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#F6F3FF"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Cápsula"><link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"></head><body>
+.bon{display:inline-flex;align-items:center;gap:4px;width:fit-content;align-self:flex-start;margin-top:4px;padding:2px 9px;border-radius:99px;background:linear-gradient(135deg,#FFD66B,#FF9F43);color:#5a2d00;font-weight:800;font-size:12px}.soc .tx{min-width:0;flex:1}.rgs{display:flex;justify-content:space-between;gap:6px;width:100%;margin-top:6px}.rg{position:relative;width:15.5%;max-width:58px;aspect-ratio:1}.rg svg{width:100%;height:100%;display:block}.rg .t{fill:none;stroke:var(--soft2);stroke-width:3.4}.rg .v{fill:none;stroke-width:3.4;stroke-linecap:round;transition:stroke-dasharray .8s cubic-bezier(.2,.8,.2,1)}.rg img{position:absolute;inset:24%;width:52%;height:52%;object-fit:contain}.rg b{position:absolute;inset:0;display:grid;place-items:center;font-size:17px}.rg.low{animation:rgp 1.4s ease-in-out infinite}@keyframes rgp{50%{transform:scale(1.08)}}
+/* Vida: degradados que respiran, brillo, flotar y toques */
+main .card.hw h2{margin-bottom:14px}.bon img{width:16px;height:16px}
+@keyframes gdrift{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+@keyframes hpf{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-6px) rotate(1.5deg)}}
+@keyframes shn2{0%{transform:translateX(-120%) skewX(-18deg)}55%,100%{transform:translateX(260%) skewX(-18deg)}}
+.qcard,.ckcard,.card.hw{background-size:230% 230%!important;animation:gdrift 10s ease-in-out infinite}
+.card.hw .hp{animation:hpf 3.6s ease-in-out infinite}
+.card.hw .btn{position:relative;overflow:hidden}.card.hw .btn::after,.qcard::before{content:'';position:absolute;top:0;bottom:0;left:0;width:36%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:translateX(-120%) skewX(-18deg);animation:shn2 4.8s ease-in-out infinite;pointer-events:none}
+.qcard::before{width:28%;opacity:.7}
+.rg{cursor:pointer;transition:transform .15s}.rg:active{transform:scale(.88)}
+button.card:active,.card[onclick]:active,.qcard:active,.ckcard:active{transform:scale(.985)}
+@media (prefers-reduced-motion:reduce){.qcard,.ckcard,.card.hw,.card.hw .hp,.card.hw .btn::after,.qcard::before{animation:none!important}}
+</style><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#F6F3FF"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Cápsula"><link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"></head><body>
 <title>Cápsula</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1451,7 +1464,7 @@ function fpCard(){let off=0,was=0;try{off=localStorage.getItem('capsula_fp')==='
  if(d===L.length){if(!was){try{localStorage.setItem('capsula_fpd','1')}catch(e){}setTimeout(()=>{toast('¡Tu cápsula está lista!');burst(36);hopPet();bubSay('¡Lo logramos! Ahora a llenarla de recuerdos')},400)}return''}
  if(off)return'';
  const cur=L.findIndex(x=>!x[3]);
- return `<section class="card" id="fp"><div class="row sp"><h3>Tus ${L.length} primeros pasos</h3><button class="lnk" onclick="fpOff()">Ocultar</button></div><span class="mu">${d} de ${L.length} · Así queda Cápsula lista para tu familia.</span><div class="bar" style="margin:8px 0 4px"><i style="width:${d/L.length*100}%"></i></div>${L.map((x,k)=>`<button class="opc ${k===cur?'fpc':''}" ${x[3]?'disabled':''} onclick="${x[4]}"><span class="ti">${x[3]?ic('check',22):pi(({f:'mascota',h:'diario',c:'capsulas',i:'compartir'})[x[0]]||'listo',26)}</span><span class="tx"><b style="${x[3]?'text-decoration:line-through;opacity:.6':''}">${x[1]}</b><span class="mu">${x[2]}${x[6]&&!x[3]?' · +'+x[6]+' Lumis':''}</span></span>${k===cur?`<span class="fpb">${x[5]}</span>`:''}</button>`).join('')}</section>`}
+ return `<section class="card" id="fp"><div class="row sp"><h3>Tus ${L.length} primeros pasos</h3><button class="lnk" onclick="fpOff()">Ocultar</button></div><span class="mu">${d} de ${L.length}</span><div class="bar" style="margin:8px 0 4px"><i style="width:${d/L.length*100}%"></i></div>${L.map((x,k)=>`<button class="opc ${k===cur?'fpc':''}" ${x[3]?'disabled':''} onclick="${x[4]}"><span class="ti">${x[3]?ic('check',22):pi(({f:'mascota',h:'diario',c:'capsulas',i:'compartir'})[x[0]]||'listo',26)}</span><span class="tx"><b style="${x[3]?'text-decoration:line-through;opacity:.6':''}">${x[1]}</b>${x[6]&&!x[3]?`<span class="bon">+${x[6]} ${LI}</span>`:''}</span>${k===cur?`<span class="fpb">${x[5]}</span>`:''}</button>`).join('')}</section>`}
 let fpBusy=false;
 function fpClaim(L){if(fpBusy||!S.user)return;fpBusy=true;let g=0;S.fpR=S.fpR||{};L.forEach(x=>{if(x[3]&&x[6]&&!S.fpR[x[0]]){S.fpR[x[0]]=1;g+=x[6]}});
  if(g){S.lm=(S.lm||0)+g;S.lmT=Date.now();save();toast('+'+g+' Lumis por tu paso');burst(24);p3play('cheer')}fpBusy=false}
@@ -1671,7 +1684,7 @@ function greet(away){if(asleep())return{t:'Zzz… (tócame para despertarme)',o:
  const nd=p.food<30?'Tengo hambre':p.clean<30?'Necesito un baño':p.fun<30?'¿Jugamos un rato?':'';if(nd)t+=(/[.!?¿\p{Extended_Pictographic}]$/u.test(t)?' ':'. ')+nd;return{t,o:null,q:null}}
 const bubHTML=()=>exAway()?`<div class="bub">${Date.now()>=S.pt.ex.end?'¡Volví! Mira mi postal':'Estoy de aventura, ¡vuelvo pronto!'}</div>`:`<div class="bub">${esc(S.bub.t)}</div>`;
 const qrHTML=()=>exAway()?'':`${S.bub.o?`<div class="qr">${S.bub.o.map((o,i)=>`<button onclick="reply(${i})">${esc(o[0])}</button>`).join('')}</div>`:''}`;
-const statsHTML=()=>{const p=S.pt,rg=(n,v,ic,col,low)=>{v=Math.max(0,Math.min(100,Math.round(v)));return `<div class="rg${low?' low':''}" role="img" aria-label="${n} ${v}%"><svg viewBox="0 0 36 36"><circle class="t" cx="18" cy="18" r="15.5"/><circle class="v" cx="18" cy="18" r="15.5" style="stroke:${low?'var(--bad)':col};stroke-dasharray:${(v*.9739).toFixed(1)} 97.4" transform="rotate(-90 18 18)"/></svg>${ic}</div>`},im=n=>`<img src="img/${n}.png" alt="" draggable="false">`;
+const statsHTML=()=>{const p=S.pt,rg=(n,v,ic,col,low)=>{v=Math.max(0,Math.min(100,Math.round(v)));return `<div class="rg${low?' low':''}" onclick="toast(this.getAttribute('aria-label'));sfx('pop')" role="img" aria-label="${n} ${v}%"><svg viewBox="0 0 36 36"><circle class="t" cx="18" cy="18" r="15.5"/><circle class="v" cx="18" cy="18" r="15.5" style="stroke:${low?'var(--bad)':col};stroke-dasharray:${(v*.9739).toFixed(1)} 97.4" transform="rotate(-90 18 18)"/></svg>${ic}</div>`},im=n=>`<img src="img/${n}.png" alt="" draggable="false">`;
  return `<div class="rgs">${rg('Ánimo',p.love,'<b>💗</b>','#F0458A',p.love<30)}${rg('Panza',p.food,im('t-comer'),'#F58A2E',p.food<30)}${rg('Limpieza',p.clean,im('t-banar'),'#2FA3E8',p.clean<30)}${rg('Diversión',p.fun,im('t-jugar'),'#EFB91F',p.fun<30)}${rg('Energía',p.en,im('t-dormir'),'#6F52E0',p.en<25)}${rg('Nivel',S.xp%100,im('xp'),'#8B5CF6',false)}</div>`};
 let CTK=0;
 function cloudTrack(){const r=$('#room'),c=r&&r.querySelector('.cloud'),fl=r&&r.querySelector('.fl');if(!c||!fl){CTK=0;return}
@@ -2411,7 +2424,7 @@ function backTop(){
  return false}
 try{history.replaceState({c:0},'');history.pushState({c:1},'');
  window.addEventListener('popstate',()=>{if(backTop())history.pushState({c:1},'');else if(history.state&&history.state.c===0){/* sale de la app */history.back()}})}catch(e){}
-const BUILD=167;
+const BUILD=169;
 async function updChk(){if(!NATIVE)return;try{if(sessionStorage.getItem('capsula_updx'))return}catch(e){}
  try{const r=await fetch((CFG().webUrl||'https://conandres.github.io/Capsula/')+'latest.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j&&+j.build>BUILD){S.upd=+j.build;soft()}}catch(e){}}
 const updCard=()=>S.upd?`<section class="card upd"><div class="row sp"><span class="tx"><b>Hay una versión nueva de Cápsula</b><span class="mu">Actualízala desde la tienda para tener las últimas mejoras.</span></span><button class="btn s" onclick="updX()">Entendido</button></div></section>`:'';
@@ -2658,7 +2671,7 @@ function doPub(k,ok){
  if(JSON.stringify(p.x).length>850000){toast('Ese archivo pesa demasiado. Prueba con uno más liviano.');return}
  draftClear(k);buzz('ok');
  if(syncOff())setTimeout(()=>toast('Guardado en tu celular. Se sube solo cuando tengas internet.'),900);
- CLOUD.publish(p).then(()=>{track('post',k);sfx('ok');soft()}).catch(()=>toast('Tu historia no se guardó. Revisa tu conexión e inténtalo otra vez.'));
+ CLOUD.publish(p).then(()=>{track('post',k);sfx('ok');try{burst(22)}catch(e){}soft()}).catch(()=>toast('Tu historia no se guardó. Revisa tu conexión e inténtalo otra vez.'));
  S.types.add(k);S.total=(S.total||0)+1;
  if(!S.posted){S.posted=true;S.streak++;S.best=Math.max(S.best||0,S.streak);S.last=today();setTimeout(()=>{toast('¡Racha de '+S.streak+(S.streak>1?' días':' día')+'!');burst(26);streakReward()},1100)}
  S.prompt=null;cl();if(S.group){S.tab='cap';S.sub='recuerdos'}else S.tab='arc';S.bub={t:say(PREACT[k]||PREACT.foto),o:null,q:null};S.bubT=Date.now();{const sh=S.group&&Object.keys(S.members).length>1,m=sh?1.5:S.group?1:.5;rw(Math.max(1,Math.round(TY[k].xp*m)),Math.max(1,Math.round(TY[k].c*m)))}
