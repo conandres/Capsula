@@ -184,9 +184,9 @@ button.card:active,.card[onclick]:active,.qcard:active,.ckcard:active{transform:
 .skg{position:absolute;inset:6px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--f1) 55%,transparent),transparent 70%);opacity:.35}
 .skf.lit .skg{opacity:.9;animation:skgl 2.2s ease-in-out infinite}
 .skf .flm{position:relative;display:flex;filter:drop-shadow(0 6px 10px color-mix(in srgb,var(--f2) 45%,transparent))}
-.skn{display:flex;flex-direction:column;line-height:1}
-.skn b{font-size:64px;font-weight:900;letter-spacing:-2px;background:linear-gradient(180deg,var(--f1),var(--f2));-webkit-background-clip:text;background-clip:text;color:transparent}
-.skn span{font-size:17px;font-weight:800;color:var(--mu);display:flex;align-items:center;gap:6px}.skn .z{font-size:24px;color:var(--ink)}
+.skn{display:flex;flex-direction:row;align-items:baseline;justify-content:center;gap:8px;line-height:1;min-width:92px}.skS{position:absolute;right:2px;bottom:6px;width:30px;height:30px;border-radius:50%;background:var(--card);color:var(--f2);display:grid;place-items:center;box-shadow:0 2px 8px rgba(0,0,0,.18);font-style:normal}.skS svg{width:18px;height:18px}
+.skn b{font-size:72px;padding:0 2px;font-weight:900;letter-spacing:-1px;font-variant-numeric:tabular-nums;background:linear-gradient(180deg,var(--f1),var(--f2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.skn span{font-size:20px;font-weight:800;color:var(--mu)}.skn .z{font-size:24px;color:var(--ink)}
 .skb{display:flex;align-items:center;gap:10px;margin:0 0 14px}.skb .bar{flex:1}
 .sk .days span.on{background:linear-gradient(135deg,var(--f1),var(--f2));color:#fff;box-shadow:0 4px 10px color-mix(in srgb,var(--f2) 40%,transparent)}
 .sk .days span.now:not(.on){outline:2.5px dashed var(--f2);outline-offset:2px;animation:skgl 1.6s ease-in-out infinite}
@@ -1176,7 +1176,7 @@ function streakReward(){const n=S.streak,d=Math.min(2+n,12),b=STK_MS[n]||0;rw(0,
 function streakCard(){const n=S.streak,t=flameTier(n),nm=Object.keys(STK_MS).map(Number).find(k=>k>n),pv=[0,...Object.keys(STK_MS).map(Number)].filter(k=>k<=n).pop()||0;
  const pct=nm?Math.round((n-pv)/(nm-pv)*100):100;
  const sh=S.sh>0&&n?'<svg class="shl" viewBox="0 0 24 24" width="22" height="22" role="img" aria-label="Escudo de racha listo"><title>Escudo de racha listo</title><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.500-7-10V6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 12l2 2 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>':'';
- return `<section class="card streak sk" style="--f1:${t[1]};--f2:${t[2]}"><div class="skh"><div class="skf ${n&&S.posted?'lit':''}"><i class="skg"></i><div class="flm ${n&&S.posted?'flick':''}">${flameSvg(n,84)}</div>${n&&S.posted?'<u class="sp1"></u><u class="sp2"></u><u class="sp3"></u>':''}</div><div class="skn">${n?`<b>${n}</b><span>${n>1?'días':'día'} ${sh}</span>`:'<span class="z">Empieza hoy</span>'}</div></div>${nm?`<div class="skb" aria-label="Siguiente premio"><div class="bar sm"><i style="width:${Math.max(pct,6)}%;background:linear-gradient(90deg,${t[1]},${t[2]})"></i></div><span class="bon">+${STK_MS[nm]} ${LI}</span></div>`:''}<div class="days">${strip()}</div></section>`}
+ return `<section class="card streak sk" style="--f1:${t[1]};--f2:${t[2]}"><div class="skh"><div class="skf ${n&&S.posted?'lit':''}"><i class="skg"></i><div class="flm ${n&&S.posted?'flick':''}">${flameSvg(n,84)}</div>${sh?`<em class="skS">${sh}</em>`:''}${n&&S.posted?'<u class="sp1"></u><u class="sp2"></u><u class="sp3"></u>':''}</div><div class="skn">${n?`<b>${n}</b><span>${n>1?'días':'día'}</span>`:'<span class="z">Empieza hoy</span>'}</div></div>${nm?`<div class="skb" aria-label="Siguiente premio"><div class="bar sm"><i style="width:${Math.max(pct,6)}%;background:linear-gradient(90deg,${t[1]},${t[2]})"></i></div><span class="bon">+${STK_MS[nm]} ${LI}</span></div>`:''}<div class="days">${strip()}</div></section>`}
 function strip(){const t=new Date(),L='DLMXJVS',last=S.posted?6:5;
  return Array.from({length:7},(_,i)=>{const d=new Date(t);d.setDate(t.getDate()-6+i);const on=i>last-S.streak&&i<=last;return `<span class="${on?'on':''} ${i===6?'now':''}">${on?'<svg viewBox="0 0 24 24" width="18" height="18"><path d="M5 12.5l4.5 4.5L19 7.500" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>':L[d.getDay()]}</span>`}).join('')}
 
@@ -2474,7 +2474,7 @@ function backTop(){
  return false}
 try{history.replaceState({c:0},'');history.pushState({c:1},'');
  window.addEventListener('popstate',()=>{if(backTop())history.pushState({c:1},'');else if(history.state&&history.state.c===0){/* sale de la app */history.back()}})}catch(e){}
-const BUILD=171;
+const BUILD=172;
 async function updChk(){if(!NATIVE)return;try{if(sessionStorage.getItem('capsula_updx'))return}catch(e){}
  try{const r=await fetch((CFG().webUrl||'https://conandres.github.io/Capsula/')+'latest.json?'+Date.now(),{cache:'no-store'});const j=await r.json();if(j&&+j.build>BUILD){S.upd=+j.build;soft()}}catch(e){}}
 const updCard=()=>S.upd?`<section class="card upd"><div class="row sp"><span class="tx"><b>Hay una versión nueva de Cápsula</b><span class="mu">Actualízala desde la tienda para tener las últimas mejoras.</span></span><button class="btn s" onclick="updX()">Entendido</button></div></section>`:'';
